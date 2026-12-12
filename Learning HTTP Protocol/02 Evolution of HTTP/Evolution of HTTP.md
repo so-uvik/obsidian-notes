@@ -1,6 +1,6 @@
 HTTP has gone through several versions. The core idea (requests and responses) never changed. What changed is **how the client and server use connections** to send those messages.
 
-![[evolution-of-http-versions.jpg|700]]
+![[HTTP Version Timeline.excalidraw|700]]
 
 # Version by Version
 
@@ -24,7 +24,7 @@ Server push never really caught on. Chrome turned it off in 2022, so you can tre
 
 Built on **QUIC**, which runs over **UDP** instead of TCP. Connections are set up faster, latency is lower, packet loss is handled better, and multiplexing works without head-of-line blocking.
 
-The slide above dates HTTP/3 to 2019. That's when the drafts were around; the standard itself was published in 2022.
+You'll often see HTTP/3 dated to 2019. That's when the drafts were around; the standard itself was published in 2022.
 
 ![[HTTP Versions and Connections.excalidraw|700]]
 

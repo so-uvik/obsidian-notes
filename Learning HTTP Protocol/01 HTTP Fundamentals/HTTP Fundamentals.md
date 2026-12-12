@@ -44,16 +44,7 @@ There are two common transport protocols:
 
 Because of the reliability requirement, HTTP has traditionally run on **TCP**. A TCP connection is opened with a 3-way handshake before the first HTTP byte is sent:
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: SYN (let's talk)
-    S->>C: SYN-ACK (ok, let's talk)
-    C->>S: ACK (connection open)
-    C->>S: HTTP request
-    S->>C: HTTP response
-```
+![[Client Server Handshake.sketch|700]]
 
 HTTP/3 is the exception: it runs on QUIC, which sits on top of UDP and re-implements reliability itself. See [[Evolution of HTTP]].
 
@@ -61,7 +52,7 @@ HTTP/3 is the exception: it runs on QUIC, which sits on top of UDP and re-implem
 
 Networking is usually explained with the OSI model, which splits communication into seven layers:
 
-![[osi-7-layers.jpg|700]]
+![[OSI Model Layers.excalidraw|700]]
 
 As a backend engineer you'll spend almost all of your time in the top layer, **Layer 7 (Application)**: methods, headers, status codes and bodies. Handshakes, encryption setup and packets live in the lower layers. They're good to know about, but you rarely deal with them directly.
 

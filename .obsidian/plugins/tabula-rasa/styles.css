@@ -1,0 +1,482 @@
+.tabula-rasa-view {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 0;
+	/* Positioning context for the brush-size popover. */
+	position: relative;
+}
+
+/*
+ * The canvas fills its host and owns all touch input. Both rules are load-bearing:
+ * without the sizing it collapses to the intrinsic 300x150 of a <canvas>, and
+ * without touch-action a drag scrolls Obsidian instead of drawing. They were lost
+ * to an over-broad CSS deletion in v0.10.4 — don't remove them again.
+ */
+.tabula-rasa-canvas-host {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background: var(--background-primary);
+	min-height: 0;
+}
+
+.tabula-rasa-canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+	overscroll-behavior: none;
+	/* The work-area colour is set from the theme in JS; the page is drawn inside
+	   the canvas so it stays correct while panning and zooming. */
+	background: var(--background-primary);
+	cursor: crosshair;
+}
+
+/*
+ * The tools live in Obsidian's own view header, next to its "..." menu, so the
+ * sketch gains no chrome of its own. The filename is hidden to make room —
+ * it's readable and editable in the "more" sheet instead.
+ */
+.tabula-rasa-leaf {
+	/* Positioning context for the tool/size popovers, which hang off the header. */
+	position: relative;
+	--tr-button-size: 32px;
+	/* Apple's minimum comfortable target. The circle may be smaller than this;
+	   the tappable box never is. */
+	--tr-tap-target: 44px;
+}
+
+.tabula-rasa-leaf .view-header-title-container,
+.tabula-rasa-leaf .view-header-breadcrumb,
+.tabula-rasa-leaf .view-header-title {
+	display: none;
+}
+
+/* Let the action row take the width the title gave up. */
+.tabula-rasa-leaf .view-header {
+	height: auto;
+	min-height: calc(var(--tr-tap-target) + 4px);
+}
+
+.tabula-rasa-leaf .view-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 1;
+	justify-content: flex-start;
+	padding-right: 4px;
+}
+
+/*
+ * The visible circle is --tr-button-size; the button box stays at least
+ * --tr-tap-target so a 24px button is still comfortable to hit. Sizing the
+ * circle with a pseudo-element keeps the two independent.
+ */
+.tabula-rasa-btn.tabula-rasa-btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: max(var(--tr-button-size), var(--tr-tap-target));
+	height: max(var(--tr-button-size), var(--tr-tap-target));
+	padding: 0;
+	margin: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tabula-rasa-btn::before {
+	content: "";
+	position: absolute;
+	width: var(--tr-button-size);
+	height: var(--tr-button-size);
+	border-radius: 50%;
+	background: var(--background-modifier-hover);
+}
+
+.tabula-rasa-btn > * {
+	position: relative;
+	z-index: 1;
+}
+
+.tabula-rasa-btn .svg-icon {
+	position: relative;
+	z-index: 1;
+	width: calc(var(--tr-button-size) * 0.56);
+	height: calc(var(--tr-button-size) * 0.56);
+}
+
+.tabula-rasa-btn:active::before {
+	background: var(--background-modifier-active-hover);
+}
+
+.tabula-rasa-btn.is-active::before {
+	background: var(--interactive-accent);
+}
+
+.tabula-rasa-btn.is-active {
+	color: var(--text-on-accent);
+}
+
+/*
+ * Colour control. The <input type="color"> is the visible swatch, restyled into a
+ * circle — not hidden behind one. iOS only raises the system Colors sheet for a
+ * genuine tap on a genuine input; an invisible input, or one nested inside a
+ * <button> (invalid HTML), is ignored. Its wrapper is a plain div for the same
+ * reason, and draws the spectrum ring behind it.
+ */
+.tabula-rasa-color-btn::before {
+	background: conic-gradient(
+		from 0deg,
+		#ff0000,
+		#ffff00,
+		#00ff00,
+		#00ffff,
+		#0000ff,
+		#ff00ff,
+		#ff0000
+	);
+}
+
+/*
+ * The swatch is a circular mask. WebKit gives <input type="color"> its own
+ * intrinsic box and won't fully honour width/height on it, which rendered the
+ * button as an oversized oval — clipping to a circle we control makes the shape
+ * ours no matter what the platform does inside.
+ */
+.tabula-rasa-color-swatch {
+	position: relative;
+	z-index: 1;
+	display: block;
+	flex: none;
+	width: calc(var(--tr-button-size) - 6px);
+	height: calc(var(--tr-button-size) - 6px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	overflow: hidden;
+}
+
+input.tabula-rasa-color-input {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	/* Oversized then centred, so the input's own chrome falls outside the mask
+	   and only its colour fill shows through. */
+	width: 200%;
+	height: 200%;
+	transform: translate(-50%, -50%);
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* WebKit paints the chosen colour in these inner parts. */
+input.tabula-rasa-color-input::-webkit-color-swatch-wrapper {
+	padding: 0;
+	border: none;
+}
+
+input.tabula-rasa-color-input::-webkit-color-swatch {
+	border: none;
+	border-radius: 0;
+}
+
+input.tabula-rasa-color-input::-moz-color-swatch {
+	border: none;
+	border-radius: 0;
+}
+
+.tabula-rasa-size-dot {
+	border-radius: 50%;
+	background: var(--text-normal);
+}
+
+/*
+ * Dimmed rather than hidden: size and colour don't apply to the selection tool,
+ * so a tap that would do nothing should look deliberate. With something actually
+ * selected they're swapped out for the selection's controls instead.
+ */
+.tabula-rasa-btn.is-disabled {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* Shared popover, anchored under (or over) whichever button opened it. */
+.tabula-rasa-popover {
+	position: absolute;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 14px;
+	min-width: 220px;
+	border-radius: 12px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/*
+ * Popovers that stack under their trigger. One container only: the panel itself.
+ * Rows are deliberately unfilled — a fill inside a panel reads as a box inside a
+ * box, and at this size that looked squished.
+ *
+ * Selectors are doubled (.x.x) throughout because Obsidian's global button and
+ * input styles otherwise win on the cascade and reinstate padding, background and
+ * borders. That's exactly what produced the boxed-in look on device.
+ */
+.tabula-rasa-popover.tabula-rasa-popover-stack {
+	align-items: stretch;
+	gap: 0;
+	/* No left padding: the icon column starts where the trigger button starts. */
+	padding: 6px 10px 6px 0;
+	min-width: 0;
+}
+
+.tabula-rasa-tool-row.tabula-rasa-tool-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 48px;
+	padding: 0 18px 0 0;
+	margin: 0;
+	border: none;
+	border-radius: 10px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	cursor: pointer;
+	text-align: left;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tabula-rasa-tool-row.tabula-rasa-tool-row:active {
+	background: var(--background-modifier-hover);
+}
+
+/* The active tool is marked on its icon, not with a slab behind the whole row. */
+.tabula-rasa-tool-row.is-active {
+	background: transparent;
+}
+
+.tabula-rasa-tool-row.is-disabled {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* Same footprint as a toolbar button, so the icons line up in a column. */
+.tabula-rasa-tool-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: max(var(--tr-button-size), var(--tr-tap-target));
+	color: var(--text-muted);
+}
+
+.tabula-rasa-tool-row.is-active .tabula-rasa-tool-icon {
+	color: var(--interactive-accent);
+}
+
+.tabula-rasa-tool-name {
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.tabula-rasa-tool-row.is-active .tabula-rasa-tool-name {
+	font-weight: 600;
+}
+
+/* Presets stack; the slider stands upright beside them. */
+.tabula-rasa-size-row {
+	display: flex;
+	align-items: stretch;
+	gap: 12px;
+}
+
+.tabula-rasa-size-presets {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+/* Same footprint as a toolbar button so the preset dots form a tidy column. */
+.tabula-rasa-size.tabula-rasa-size {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: max(var(--tr-button-size), var(--tr-tap-target));
+	height: 48px;
+	padding: 0;
+	margin: 0;
+	border: none;
+	border-radius: 10px;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tabula-rasa-size.tabula-rasa-size:active {
+	background: var(--background-modifier-hover);
+}
+
+.tabula-rasa-size.is-active .tabula-rasa-size-dot {
+	background: var(--interactive-accent);
+}
+
+/*
+ * Hand-built vertical slider. <input type="range"> with appearance:
+ * slider-vertical rendered in Obsidian's webview as a ~96px grey block with no
+ * visible track, and its value axis flips with writing-mode, so the geometry is
+ * ours instead. Bottom = smallest.
+ */
+.tabula-rasa-vslider {
+	position: relative;
+	flex: none;
+	width: 30px;
+	align-self: stretch;
+	min-height: 176px;
+	border-radius: 15px;
+	background: var(--background-modifier-border);
+	cursor: pointer;
+	touch-action: none;
+	overscroll-behavior: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tabula-rasa-vslider-fill {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	border-radius: 15px;
+	background: var(--interactive-accent);
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+.tabula-rasa-vslider-thumb {
+	position: absolute;
+	left: 50%;
+	width: 26px;
+	height: 26px;
+	margin-left: -13px;
+	margin-bottom: -13px;
+	border-radius: 50%;
+	background: var(--text-normal);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+/* Tapping the readout swaps it for the number field below. */
+.tabula-rasa-size-value.tabula-rasa-size-value {
+	align-self: flex-start;
+	margin-left: max(var(--tr-button-size), var(--tr-tap-target));
+	font-size: 13px;
+	color: var(--text-muted);
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	padding: 4px 8px;
+	min-height: 36px;
+	box-shadow: none;
+	cursor: pointer;
+	font-variant-numeric: tabular-nums;
+}
+
+.tabula-rasa-size-value.tabula-rasa-size-value:active {
+	background: var(--background-modifier-hover);
+}
+
+.tabula-rasa-size-input {
+	width: 96px;
+	min-height: 36px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	border: 1px solid var(--interactive-accent);
+	border-radius: 6px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	padding: 4px 8px;
+}
+
+/*
+ * Section headings in the settings sheet. Obsidian's own setHeading() renders at
+ * about the same weight as a setting name, so sections were losing to their own
+ * contents; an icon and a size step up puts the hierarchy back.
+ */
+.tabula-rasa-sheet-heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 20px 0 2px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+}
+
+.tabula-rasa-sheet-heading:first-child {
+	margin-top: 4px;
+}
+
+.tabula-rasa-sheet-heading-icon {
+	display: inline-flex;
+	align-items: center;
+	color: var(--text-accent);
+}
+
+.tabula-rasa-sheet-heading-text {
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+/* Option titles sit a step below their heading. */
+.tabula-rasa-sheet-body .setting-item-name {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.tabula-rasa-sheet-body .setting-item-description {
+	font-size: 12px;
+}
+
+.tabula-rasa-sheet-body .setting-item {
+	padding: 10px 0;
+	border-top: none;
+}
+
+/* Canvas colour swatch in the settings sheet — a real picker, not a dropdown. */
+input.tabula-rasa-page-colour {
+	width: 44px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 7px;
+	background: transparent;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+input.tabula-rasa-page-colour::-webkit-color-swatch-wrapper { padding: 2px; }
+input.tabula-rasa-page-colour::-webkit-color-swatch { border: none; border-radius: 5px; }
