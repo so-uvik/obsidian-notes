@@ -1,0 +1,183 @@
+{
+  "main": {
+    "id": "69bb660a281ab155",
+    "type": "split",
+    "children": [
+      {
+        "id": "62c5a9d6306502aa",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1b20c4dfbc1ccb36",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "HTTP Messages"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "cef7f56fadad921d",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "74963238b0bb5a1c",
+        "type": "leaf",
+        "state": {
+          "type": "file-explorer",
+          "state": {
+            "sortOrder": "alphabetical",
+            "autoReveal": false,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-folder-closed",
+          "title": "Files"
+        }
+      },
+      {
+        "id": "2c07cc708887a7fc",
+        "type": "leaf",
+        "state": {
+          "type": "search",
+          "state": {
+            "query": "",
+            "matchingCase": false,
+            "explainSearch": false,
+            "collapseAll": false,
+            "extraContext": false,
+            "sortOrder": "alphabetical"
+          },
+          "icon": "lucide-search",
+          "title": "Search"
+        }
+      },
+      {
+        "id": "2d9247ab3f9e8559",
+        "type": "leaf",
+        "state": {
+          "type": "tag",
+          "state": {
+            "sortOrder": "frequency",
+            "useHierarchy": true,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-tags",
+          "title": "Tags"
+        }
+      },
+      {
+        "id": "9f57661c8f1be7c7",
+        "type": "leaf",
+        "state": {
+          "type": "bookmarks",
+          "state": {
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-bookmark",
+          "title": "Bookmarks"
+        }
+      }
+    ],
+    "currentTab": 0
+  },
+  "right": {
+    "id": "0a1c08655433869e",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "58cfec54eae3bfa9",
+        "type": "leaf",
+        "state": {
+          "type": "backlink",
+          "state": {
+            "file": "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+            "collapseAll": false,
+            "extraContext": false,
+            "sortOrder": "alphabetical",
+            "showSearch": false,
+            "searchQuery": "",
+            "backlinkCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-coming-in",
+          "title": "Backlinks"
+        }
+      },
+      {
+        "id": "fef55a6a4abbeb9d",
+        "type": "leaf",
+        "state": {
+          "type": "outgoing-link",
+          "state": {
+            "file": "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+            "linksCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-going-out",
+          "title": "Outgoing links"
+        }
+      },
+      {
+        "id": "e4d08ea8afd3b35a",
+        "type": "leaf",
+        "state": {
+          "type": "outline",
+          "state": {
+            "file": "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+            "followCursor": false,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-list",
+          "title": "Outline"
+        }
+      },
+      {
+        "id": "32ed73352b43c541",
+        "type": "leaf",
+        "state": {
+          "type": "calendar",
+          "state": {},
+          "icon": "calendar-with-checkmark",
+          "title": "Calendar"
+        }
+      }
+    ],
+    "currentTab": 0
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "obsidian-git:Open Git source control": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
+      "tabula-rasa:New sketch": false
+    }
+  },
+  "active": "1b20c4dfbc1ccb36",
+  "lastOpenFiles": [
+    "Learning HTTP Protocol/sketches/Anatomy of an HTTP Message.excalidraw.md",
+    "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+    "Learning HTTP Protocol/02 Evolution of HTTP/Evolution of HTTP.md",
+    "Learning HTTP Protocol/01 HTTP Fundamentals/HTTP Fundamentals.md",
+    "Learning HTTP Protocol/sketches/HTTP Client and Server.sketch"
+  ]
+}
