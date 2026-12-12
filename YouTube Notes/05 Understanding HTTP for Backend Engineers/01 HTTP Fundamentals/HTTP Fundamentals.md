@@ -10,7 +10,7 @@ chapter: "0:15 HTTP intro"
 
 HTTP is how clients (browsers, apps) and servers talk. Two ideas sit at its heart: it is **stateless** (every request stands alone) and it follows the **client–server model** (the client always starts the conversation). It runs on top of a reliable transport, usually **TCP**.
 
-![[http-client-server-sketch.jpg|500]]
+![[http-client-server-sketch.jpg|504]]
 <small>The whiteboard from the video (<a href="https://youtu.be/a3C1DMswClQ?t=24">0:24</a>)</small>
 
 ## Idea 1: Statelessness
