@@ -1,0 +1,128 @@
+/* Cornell-style study notes.
+   Applies only to notes with  cssclasses: [cornell]  in their properties.
+   Callout types used: cornell (grid wrapper), cue (left column), notes (right column),
+   summary (bottom recap), extra (folded "beyond the video" asides). */
+
+/* ---------- the two-column block ---------- */
+.cornell .callout[data-callout="cornell"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0.4em 0 1.4em !important;
+  mix-blend-mode: normal !important;
+}
+.cornell .callout[data-callout="cornell"] > .callout-title { display: none !important; }
+.cornell .callout[data-callout="cornell"] > .callout-content {
+  display: grid;
+  grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+  column-gap: 1.3em;
+  padding: 0 !important;
+}
+
+.cornell .callout[data-callout="cue"],
+.cornell .callout[data-callout="notes"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  mix-blend-mode: normal !important;
+}
+.cornell .callout[data-callout="cue"] > .callout-title,
+.cornell .callout[data-callout="notes"] > .callout-title { display: none !important; }
+.cornell .callout[data-callout="cue"] > .callout-content,
+.cornell .callout[data-callout="notes"] > .callout-content { padding: 0 !important; }
+
+/* left column: questions / keywords */
+.cornell .callout[data-callout="cue"] {
+  border-right: 1px solid var(--background-modifier-border) !important;
+  padding-right: 1em !important;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.cornell .callout[data-callout="cue"] p { margin: 0 0 0.9em; }
+
+/* right column: the notes */
+.cornell .callout[data-callout="notes"] p:first-child,
+.cornell .callout[data-callout="notes"] ul:first-child { margin-top: 0; }
+.cornell .callout[data-callout="notes"] ul { padding-left: 1.1em; }
+
+/* stack the columns on narrow panes / mobile */
+@media (max-width: 560px) {
+  .cornell .callout[data-callout="cornell"] > .callout-content { grid-template-columns: 1fr; row-gap: 0.6em; }
+  .cornell .callout[data-callout="cue"] {
+    border-right: none !important;
+    border-bottom: 1px solid var(--background-modifier-border) !important;
+    padding: 0 0 0.6em !important;
+  }
+}
+
+/* ---------- summary at the bottom of the page ---------- */
+.cornell .callout[data-callout="summary"] {
+  background: transparent !important;
+  border: none !important;
+  border-top: 2px solid var(--background-modifier-border) !important;
+  border-radius: 0 !important;
+  padding: 0.7em 0 0 !important;
+  mix-blend-mode: normal !important;
+}
+.cornell .callout[data-callout="summary"] > .callout-title { color: var(--text-normal); padding: 0 0 0.3em; }
+.cornell .callout[data-callout="summary"] .callout-icon { display: none; }
+
+/* ---------- folded "beyond the video" asides ---------- */
+.cornell .callout[data-callout="extra"] {
+  --callout-icon: lucide-plus;
+  background: transparent !important;
+  border: none !important;
+  border-left: 2px solid var(--background-modifier-border) !important;
+  border-radius: 0 !important;
+  padding: 0.15em 0 0.15em 0.9em !important;
+  mix-blend-mode: normal !important;
+}
+.cornell .callout[data-callout="extra"] > .callout-title {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.cornell .callout[data-callout="extra"] .callout-icon { color: var(--text-faint); }
+
+/* ---------- figures ---------- */
+.cornell .fig-caption {
+  text-align: center;
+  font-size: 0.82em;
+  font-style: normal;
+  color: var(--text-muted);
+  margin: -0.2em 0 1.4em;
+}
+.cornell .fig-caption a { color: var(--text-muted); text-decoration: underline; }
+.cornell img:not(.emoji) { border-radius: 6px; }
+
+/* ---------- timestamp pills (links to youtu.be) ---------- */
+.cornell a.external-link[href*="youtu.be"] {
+  background-image: none !important;
+  padding: 0.05em 0.55em !important;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 500;
+  font-style: normal;
+  text-decoration: none;
+  vertical-align: 0.15em;
+  color: var(--text-muted);
+  background-color: var(--background-modifier-hover);
+}
+.cornell .fig-caption a[href*="youtu.be"] { font-size: 1em; vertical-align: baseline; }
+
+/* ---------- headings ---------- */
+.cornell.markdown-rendered h2,
+.cornell .markdown-rendered h2,
+.cornell .HyperMD-header-2 {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: 0.25em;
+}
+.cornell .note-meta {
+  color: var(--text-muted);
+  font-size: 0.88em;
+  margin: -0.6em 0 1.4em;
+}

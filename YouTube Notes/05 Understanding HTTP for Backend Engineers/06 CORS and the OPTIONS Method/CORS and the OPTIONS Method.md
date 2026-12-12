@@ -1,54 +1,48 @@
 ---
 tags: [http, backend, cors, youtube-notes]
+cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 chapter: "20:07 OPTIONS method and CORS workflow"
 ---
 
 # 06 · CORS and the OPTIONS Method
 
-> [!abstract] TL;DR
-> Browsers enforce the **same-origin policy**: a page may not read responses from a different origin. **CORS** is how a server tells the browser "this origin is allowed". There are two flows:
-> - **Simple request:** sent directly. The browser checks `Access-Control-Allow-Origin` on the response.
-> - **Preflighted request:** the browser first sends an **`OPTIONS`** request asking about allowed methods and headers, and only sends the real request if the answer checks out.
+<div class="note-meta">Video section 20:07 – 38:51 (theory to 29:44, then a Burp Suite demo)</div>
+
+## OPTIONS and the same-origin policy [20:07](https://youtu.be/a3C1DMswClQ?t=1207)
+
+> [!cornell]
+> > [!cue]
+> > What does OPTIONS do?
+> >
+> > What does the same-origin policy block?
+> >
+> > What is CORS?
+> >
+> > What makes two origins different?
 >
-> Most JSON APIs trigger preflights.
->
-> ▶ Watch: [20:07 Theory](https://youtu.be/a3C1DMswClQ?t=1207) · [29:44 Burp Suite demo](https://youtu.be/a3C1DMswClQ?t=1784)
-
----
-
-## The OPTIONS method
-
-[▶ 20:07](https://youtu.be/a3C1DMswClQ?t=1207)
-
-- `OPTIONS` asks the server about its **capabilities** for a URL.
-- You'll rarely call it yourself, but you'll see it constantly in the **Network tab** as **preflight requests**.
-
-## Same-origin policy → why CORS exists
-
-[▶ 20:35](https://youtu.be/a3C1DMswClQ?t=1235)
-
-- By default, browsers restrict a web page from making requests to a **different domain** than the one that served it.
-- **CORS (Cross-Origin Resource Sharing)** is a security mechanism **enforced by browsers**. It lets servers specify **who** can access their resources and **how**.
-- Without CORS, a page on `example.com` calling `api.example.com` would be blocked.
-
-> [!info] What counts as a "different origin"?
-> Origin = **scheme + host + port**. In the demo, the frontend at `localhost:5173` and the API at `localhost:3001` are **cross-origin**: same host, different port. [▶ 31:50](https://youtu.be/a3C1DMswClQ?t=1910)
+> > [!notes]
+> > - Asks the server about its **capabilities** for a URL. You'll rarely call it yourself, but you'll see it in the Network tab as **preflight** requests.
+> > - Browsers stop a page from making requests to a **different domain** than the one that served it.
+> > - **Cross-Origin Resource Sharing**: a **browser-enforced** mechanism that lets servers declare **who** may access their resources and **how**.
+> > - Scheme + host + port. In the demo, `localhost:5173` (frontend) and `localhost:3001` (API) differ by port, so they're cross-origin.
 
 ![[CORS Simple vs Preflight Decision.excalidraw]]
 
----
+## Flow 1: simple request [21:30](https://youtu.be/a3C1DMswClQ?t=1290)
 
-## Flow 1: Simple request
-
-[▶ 21:30](https://youtu.be/a3C1DMswClQ?t=1290)
-
-1. The client sends the request. The **browser automatically adds `Origin`**.
-2. The method is a simple one (`GET`, `POST`, `HEAD`).
-3. The server checks `Origin` against its CORS policy. If allowed, it adds **`Access-Control-Allow-Origin`** to the response.
-4. The browser compares: is the header present, and does it equal our origin (or `*` = all origins)?
-   - ✅ Yes: the response is handed to your JavaScript.
-   - ❌ No (header missing or a different origin): the browser **blocks** it. You'll see a **CORS error** in the console and Network tab.
+> [!cornell]
+> > [!cue]
+> > What does the browser add automatically?
+> >
+> > What must the response contain?
+> >
+> > What if it doesn't?
+>
+> > [!notes]
+> > - An `Origin` header with the page's origin. The method is a simple one: GET, POST or HEAD.
+> > - `Access-Control-Allow-Origin` equal to our origin, or `*` for all origins.
+> > - The browser **blocks** the response and logs a **CORS error** in the console and Network tab.
 
 ```mermaid
 sequenceDiagram
@@ -65,56 +59,58 @@ sequenceDiagram
     end
 ```
 
-![[cors-simple-request-allowed-vs-blocked.jpg|650]]
-*Left response: no CORS header, so it's blocked. Right response: has `Access-Control-Allow-Origin`, so it's allowed ([23:40](https://youtu.be/a3C1DMswClQ?t=1420))*
+![[cors-simple-request-allowed-vs-blocked.jpg|620]]
+<div class="fig-caption">Left response has no CORS header, so it's blocked. Right response has one, so it's allowed. <a href="https://youtu.be/a3C1DMswClQ?t=1420">23:40</a></div>
 
----
+## Flow 2: preflighted request [23:50](https://youtu.be/a3C1DMswClQ?t=1430)
 
-## Flow 2: Preflighted request
-
-### When does the browser preflight?
-
-It must be **cross-origin**, plus **any one** of these: [▶ 23:50](https://youtu.be/a3C1DMswClQ?t=1430)
-
-1. The method is **not** `GET`, `POST` or `HEAD` (e.g. `PUT`, `DELETE`).
-2. The request includes **non-simple headers**, e.g. `Authorization` or custom `X-…` headers.
-3. `Content-Type` is something **other than** `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain`.
+> [!cornell]
+> > [!cue]
+> > When does the browser preflight?
+> >
+> > Which everyday API call always triggers it?
+>
+> > [!notes]
+> > Cross-origin **and any one** of:
+> > 1. Method is not GET, POST or HEAD (e.g. `PUT`, `DELETE`).
+> > 2. **Non-simple headers**, e.g. `Authorization`, `X-Custom-Header`.
+> > 3. `Content-Type` other than `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain`.
+> >
+> > Sending **JSON** alone triggers it, and so does an `Authorization` header. Most real API calls from a frontend are preflighted.
 
 ![[cors-preflight-conditions.jpg|520]]
+<div class="fig-caption">The three triggers, <a href="https://youtu.be/a3C1DMswClQ?t=1449">24:09</a></div>
 
-> [!warning] Practical consequence
-> Sending **JSON** (`Content-Type: application/json`) alone triggers a preflight. So does sending an `Authorization` header. **Most real API calls from a frontend are preflighted.** [▶ 25:55](https://youtu.be/a3C1DMswClQ?t=1555)
+## The preflight exchange [26:20](https://youtu.be/a3C1DMswClQ?t=1580)
 
-### The preflight exchange
-
-[▶ 26:20](https://youtu.be/a3C1DMswClQ?t=1580)
+> [!cornell]
+> > [!cue]
+> > What does the OPTIONS request ask?
+> >
+> > What status code does a good preflight return?
+> >
+> > What does the browser check?
+> >
+> > What does Max-Age do?
+>
+> > [!notes]
+> > - `Access-Control-Request-Method: PUT` and `Access-Control-Request-Headers: Authorization`, plus `Origin`. **No body.**
+> > - **204 No Content**: success, with all the information in the headers.
+> > - Allow-**Origin** includes us, Allow-**Methods** includes PUT, Allow-**Headers** includes Authorization. All pass, so the real request is sent. Headers missing means **blocked**.
+> > - Caches the preflight result (86400 s = 24 h) so the browser doesn't preflight every call. [28:20](https://youtu.be/a3C1DMswClQ?t=1700)
 
 ```http
 OPTIONS /api/resource HTTP/1.1
-Host: api.anotherdomain.com
 Origin: https://example.com
 Access-Control-Request-Method: PUT
 Access-Control-Request-Headers: Authorization
-```
-No body. It's just an **inquiry about capabilities**.
 
-```http
 HTTP/1.1 204 No Content
 Access-Control-Allow-Origin: https://example.com
 Access-Control-Allow-Methods: PUT, DELETE
 Access-Control-Allow-Headers: Authorization
 Access-Control-Max-Age: 86400
 ```
-
-| Response header | Browser's check |
-|---|---|
-| `204 No Content` | Success, with no body (the info is in the headers) |
-| `Access-Control-Allow-Origin` | Is our origin allowed (or `*`)? |
-| `Access-Control-Allow-Methods` | Is the method we asked about (`PUT`) in the list? |
-| `Access-Control-Allow-Headers` | Is `Authorization` allowed? |
-| `Access-Control-Max-Age` | Cache this preflight result for N seconds (86400 = 24 h), so we don't preflight every call. Saves bandwidth on both sides. [▶ 28:20](https://youtu.be/a3C1DMswClQ?t=1700) |
-
-If the server doesn't handle CORS, these headers are missing and the browser **blocks the request automatically**. If every check passes, the browser sends the **original** request.
 
 ```mermaid
 sequenceDiagram
@@ -131,77 +127,60 @@ sequenceDiagram
     B-->>JS: response delivered
 ```
 
-![[cors-preflight-options-exchange.jpg|620]]
-*Preflight, its answer, then the real PUT ([29:22](https://youtu.be/a3C1DMswClQ?t=1762))*
+![[cors-preflight-options-exchange.jpg|600]]
+<div class="fig-caption">Preflight, its answer, then the real PUT, <a href="https://youtu.be/a3C1DMswClQ?t=1759">29:19</a></div>
 
----
+## Demo with Burp Suite [29:44](https://youtu.be/a3C1DMswClQ?t=1784)
 
-## Demo with Burp Suite
-
-[▶ 29:44](https://youtu.be/a3C1DMswClQ?t=1784)
-
-> [!info] Setup
-> No code is shown (first-principles approach: understand the *what* before the *how*). **Burp Suite** is an ethical-hacking tool, used here to **intercept and visualise HTTP traffic**. The frontend runs on `localhost:5173` and the API on `localhost:3001`, with Express (`X-Powered-By: Express`).
-
-**Simple request** [▶ 31:20](https://youtu.be/a3C1DMswClQ?t=1880)
-- The request has `Origin: http://[::1]:5173`, a different port from the API, so it's cross-origin.
-- The response has `Access-Control-Allow-Origin: http://[::1]:5173`, so the browser lets it through and the product renders.
+> [!cornell]
+> > [!cue]
+> > What is Burp Suite used for here?
+> >
+> > What happened when the server stopped sending Allow-Origin?
+> >
+> > What did the demo preflight return?
+>
+> > [!notes]
+> > - An ethical-hacking tool, used to **intercept and view HTTP traffic**. No code is shown: understand the *what* before the *how*.
+> > - Simple GET: the response carried `Access-Control-Allow-Origin` for the frontend's origin, so the product rendered. Without the header the **same request failed with a CORS error**. [33:20](https://youtu.be/a3C1DMswClQ?t=2000)
+> > - The `PUT` (with `Authorization` and a JSON body) first sent `OPTIONS`, which got **204** with Allow-Methods `GET,POST,PUT,DELETE`, Allow-Headers `Content-Type,Authorization` and `Max-Age: 0` (testing only, so it preflights every time). Then the real PUT went through. [34:20](https://youtu.be/a3C1DMswClQ?t=2060)
 
 ![[burp-simple-cors-response.jpg]]
-
-- Then the server was changed to **stop sending** `Access-Control-Allow-Origin` (with caching disabled in DevTools). The same request now shows a **CORS error** and the browser blocks the response. [▶ 33:20](https://youtu.be/a3C1DMswClQ?t=2000)
-
-**Preflighted request** [▶ 34:20](https://youtu.be/a3C1DMswClQ?t=2060)
-- Two entries appear: first `OPTIONS` (the preflight), then the real `PUT`.
-- All three preflight triggers were present: method `PUT`, an `Authorization` header, and `Content-Type: application/json`. Any one would have been enough.
-- The server answered **204 No Content** with:
-  - `Access-Control-Allow-Origin: http://[::1]:5173`
-  - `Access-Control-Allow-Methods: GET,POST,PUT,DELETE`
-  - `Access-Control-Allow-Headers: Content-Type,Authorization`
-  - `Access-Control-Max-Age: 0`, set to 0 only for testing, so a preflight fires every time
-- Then the real `PUT` went through with its JSON body and got its response.
+<div class="fig-caption">Simple request: the response allows the frontend's origin, <a href="https://youtu.be/a3C1DMswClQ?t=1938">32:18</a></div>
 
 ![[burp-preflight-options-204.jpg]]
+<div class="fig-caption">The preflight's 204 response, <a href="https://youtu.be/a3C1DMswClQ?t=2117">35:17</a></div>
 
-> [!example] Beyond the video: the same policy in Express
-> ```js
-> import cors from "cors";
-> app.use(cors({
->   origin: "https://example.com",          // or an array / function
->   methods: ["GET", "POST", "PUT", "DELETE"],
->   allowedHeaders: ["Content-Type", "Authorization"],
->   maxAge: 600,                             // seconds to cache the preflight
-> }));
-> ```
+> [!extra]- Beyond the video: gotchas
+> - **CORS protects users, not your server.** A simple cross-origin request still reaches and runs on the server; the browser only hides the response. It's no substitute for auth or CSRF protection.
+> - **curl, Postman and server-to-server calls ignore CORS.** "Works in Postman, fails in the browser" almost always means CORS headers.
+> - **Cookies across origins** need `credentials: "include"` on the fetch, plus `Access-Control-Allow-Credentials: true` and an explicit origin (not `*`).
+> - Browsers cap `Max-Age`: Chromium at 2 hours, Firefox at 24 hours.
+> - Express: `app.use(cors({ origin: "https://example.com", methods: ["GET","POST","PUT","DELETE"], allowedHeaders: ["Content-Type","Authorization"], maxAge: 600 }))`.
 
-> [!note] Beyond the video: gotchas worth knowing
-> - **CORS protects users, not your server.** A *simple* cross-origin request still **reaches and runs on** the server. The browser only hides the response from JS. Don't rely on CORS instead of auth or CSRF protection.
-> - **curl, Postman and server-to-server calls ignore CORS entirely.** It's a browser rule. "Works in Postman, fails in the browser" almost always means CORS.
-> - **Cookies across origins** need `credentials: "include"` on the fetch, plus `Access-Control-Allow-Credentials: true` and an **explicit origin** on the response. `*` is not allowed with credentials.
-> - Browsers **cap Max-Age**: Chromium at 2 hours, Firefox at 24 hours.
-> - The CORS-safelisted request headers are `Accept`, `Accept-Language`, `Content-Language` and `Content-Type` (with the three simple values). Anything else triggers a preflight.
+> [!summary] Summary
+> Browsers block cross-origin responses unless the server opts in with `Access-Control-Allow-Origin`. Simple requests go straight out and the browser checks that header. A non-simple method, a non-simple header or a non-form Content-Type (e.g. JSON) triggers an OPTIONS preflight. The server must answer it with matching Allow-Origin/Methods/Headers before the real request is sent.
 
----
+## Flashcards
+#flashcards/http/cors
 
-## Quick recall
+What three parts make up an origin?::Scheme, host and port.
 
-> [!question]- What three parts make up an origin?
-> Scheme, host and port. `http://localhost:5173` and `http://localhost:3001` are different origins.
+Who enforces CORS: browser or server?::The browser. The server only declares its policy in response headers.
 
-> [!question]- What header must a simple CORS response contain?
-> `Access-Control-Allow-Origin` with the requesting origin (or `*`).
+What header must a simple CORS response contain?::`Access-Control-Allow-Origin` with the requesting origin (or `*`).
 
-> [!question]- List the three conditions that trigger a preflight.
-> A method other than GET/POST/HEAD, non-simple headers (e.g. `Authorization`), or a `Content-Type` other than form-urlencoded, multipart/form-data or text/plain.
+Which methods count as "simple" for CORS?::GET, POST and HEAD.
 
-> [!question]- Which HTTP method and status code does a successful preflight use?
-> Request method `OPTIONS`, response `204 No Content`.
+What three conditions trigger a preflight?::A method other than GET/POST/HEAD, a non-simple header (e.g. `Authorization`), or a Content-Type other than form-urlencoded, multipart/form-data or text/plain.
 
-> [!question]- What does Access-Control-Max-Age do?
-> It tells the browser how long to cache the preflight result, so it doesn't preflight every request.
+Which method and status code does a successful preflight use?::Request method OPTIONS, response 204 No Content.
 
-> [!question]- Why does an API call work in Postman but fail in the browser?
-> CORS is enforced only by browsers. The server isn't returning the right `Access-Control-Allow-*` headers.
+Which two request headers does a preflight send to describe the real request?::`Access-Control-Request-Method` and `Access-Control-Request-Headers`.
+
+What does Access-Control-Max-Age do?::Tells the browser how long to cache the preflight result so it doesn't preflight every request.
+
+Why does an API call work in Postman but fail in the browser?::CORS is enforced only by browsers, and the server isn't sending the right Access-Control-Allow-* headers.
 
 ---
-← [[HTTP Methods and Idempotency|05 HTTP Methods]] · [[00 Understanding HTTP - Index|Index]] · [[HTTP Status Codes|07 Status Codes]] →
+[[00 Understanding HTTP - Index|Index]] · prev: [[HTTP Methods and Idempotency|05 HTTP Methods]] · next: [[HTTP Status Codes|07 Status Codes]]

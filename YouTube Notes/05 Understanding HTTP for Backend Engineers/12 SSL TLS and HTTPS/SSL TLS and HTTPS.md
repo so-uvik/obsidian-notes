@@ -1,38 +1,45 @@
 ---
 tags: [http, backend, security, youtube-notes]
+cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 chapter: "1:15:18 SSL, TLS and HTTPS"
 ---
 
 # 12 · SSL, TLS and HTTPS
 
-> [!abstract] TL;DR
-> - **SSL** was the original protocol for encrypting client–server traffic. It's **outdated** because of security flaws.
-> - **TLS** is its modern, more secure successor. It **encrypts data in transit** (no eavesdropping, no tampering) and uses **certificates** to prove the server's identity. TLS 1.3 is the recommended version.
-> - **HTTPS = HTTP over TLS.** Same HTTP, just encrypted.
+<div class="note-meta">Video section 1:15:18 – end</div>
+
+## The three terms [1:15:18](https://youtu.be/a3C1DMswClQ?t=4518)
+
+> [!cornell]
+> > [!cue]
+> > What was SSL?
+> >
+> > What is TLS, and what does it give you?
+> >
+> > Which TLS version is recommended?
+> >
+> > What is HTTPS?
 >
-> ▶ Watch: [1:15:18 SSL, TLS and HTTPS](https://youtu.be/a3C1DMswClQ?t=4518)
-
----
-
-## The three terms
-
-| Term | What it is | From the video |
-|---|---|---|
-| **SSL** (Secure Sockets Layer) | The **original** encryption protocol between client (browser) and server | Encrypts data so passwords and card numbers can't be intercepted. Now **outdated** due to vulnerabilities, and replaced by TLS [▶ 1:15:25](https://youtu.be/a3C1DMswClQ?t=4525) |
-| **TLS** (Transport Layer Security) | The **modern, more secure** version of SSL | Encrypts data **in transit**, protecting it from **interception and tampering**. Uses **certificates to authenticate the server** and set up an encrypted connection. Continuously updated, with **TLS 1.3** recommended now [▶ 1:16:00](https://youtu.be/a3C1DMswClQ?t=4560) |
-| **HTTPS** | **HTTP + the security of TLS** (originally SSL) | When you visit an `https://` site, TLS encrypts everything between your browser and the server, e.g. login credentials [▶ 1:16:30](https://youtu.be/a3C1DMswClQ?t=4590) |
+> > [!notes]
+> > - **Secure Sockets Layer**: the original protocol for encrypting client–server traffic (passwords, card numbers). It's **outdated** because of vulnerabilities. [1:15:25](https://youtu.be/a3C1DMswClQ?t=4525)
+> > - **Transport Layer Security**, SSL's modern successor. It **encrypts data in transit** (no interception or tampering) and uses **certificates to authenticate the server**. [1:16:00](https://youtu.be/a3C1DMswClQ?t=4560)
+> > - **TLS 1.3**.
+> > - **HTTP + TLS.** Visiting an `https://` site encrypts everything between browser and server, e.g. your login. [1:16:30](https://youtu.be/a3C1DMswClQ?t=4590)
 
 ![[HTTPS and TLS.excalidraw]]
 
-> [!tip] How much you need to know (the speaker's words)
-> You don't work with these directly at the application level. Knowing what they are and why they exist is **enough** for backend work. [▶ 1:17:09](https://youtu.be/a3C1DMswClQ?t=4629)
+## How much you need to know [1:17:09](https://youtu.be/a3C1DMswClQ?t=4629)
 
----
-
-## Beyond the video: what happens when the connection starts
-
-A simplified **TLS 1.3 handshake**, which runs after the TCP handshake and before the first HTTP request:
+> [!cornell]
+> > [!cue]
+> > Do backend devs work with TLS directly?
+> >
+> > The closing advice?
+>
+> > [!notes]
+> > - Not at the application level. Knowing what it is and why it exists is enough.
+> > - If you understand everything in this lesson and can **visualise the whole flow**, you know enough HTTP to work on backend systems and debug most problems. Rewatch until it sticks.
 
 ```mermaid
 sequenceDiagram
@@ -46,38 +53,27 @@ sequenceDiagram
     B->>S: Encrypted HTTP request
     S->>B: Encrypted HTTP response
 ```
+<div class="fig-caption">A simplified TLS 1.3 handshake, after the TCP handshake and before the first HTTP request (extra, not in the video)</div>
 
-> [!note] Beyond the video: practical bits
-> - People still say "**SSL certificate**", but today they're all TLS certificates. Free ones come from **Let's Encrypt**.
-> - **SSL 2.0/3.0 and TLS 1.0/1.1 are deprecated.** Servers should allow **TLS 1.2 and 1.3** only.
-> - In many deployments TLS is **terminated** at a load balancer or reverse proxy (nginx, a cloud LB, Cloudflare), and your app receives plain HTTP from it on a private network.
-> - Pair HTTPS with the **HSTS** header so browsers never try plain HTTP again → [[HTTP Headers]].
+> [!extra]- Beyond the video
+> - People still say "SSL certificate", but they're all TLS certificates now. Free ones come from **Let's Encrypt**.
+> - SSL 2.0/3.0 and TLS 1.0/1.1 are deprecated. Servers should allow only **TLS 1.2 and 1.3**.
+> - TLS is often **terminated** at a load balancer or reverse proxy (nginx, Cloudflare), and the app receives plain HTTP on a private network.
+> - Pair HTTPS with the **HSTS** header so browsers never fall back to plain HTTP → [[HTTP Headers]].
 
----
+> [!summary] Summary
+> SSL was the first encryption layer for the web and is now obsolete. TLS replaced it: it encrypts traffic in transit and proves the server's identity with certificates, and 1.3 is the version to use. HTTPS is simply HTTP running over TLS.
 
-## Wrap-up from the video
+## Flashcards
+#flashcards/http/tls
 
-[▶ 1:17:09](https://youtu.be/a3C1DMswClQ?t=4629)
+SSL vs TLS?::TLS is the modern, secure successor of SSL. SSL is outdated and vulnerable.
 
-> If you understand and internalise everything covered here, and can **visualise the whole flow** of all these components, you know what you need about HTTP to work on backend systems and **debug most problems**. Rewatch sections until they stick.
+What two things does TLS provide?::Encryption of data in transit (confidentiality and integrity) and server authentication via certificates.
 
-→ Use the [[00 Understanding HTTP - Index|Index]] and the **Topic Map** canvas to review the whole flow.
+What is HTTPS?::HTTP running over a TLS-encrypted connection.
 
----
-
-## Quick recall
-
-> [!question]- SSL vs TLS?
-> TLS is the modern, secure successor of SSL. SSL is outdated and has known vulnerabilities.
-
-> [!question]- What two things does TLS give you?
-> Encryption of data in transit (confidentiality and integrity) and server authentication via certificates.
-
-> [!question]- What is HTTPS?
-> HTTP running over a TLS-encrypted connection.
-
-> [!question]- Which TLS version is recommended today?
-> TLS 1.3 (with 1.2 still widely accepted).
+Which TLS version is recommended today?::TLS 1.3 (1.2 is still widely accepted).
 
 ---
-← [[Large Requests and Responses|11 Large Requests and Responses]] · [[00 Understanding HTTP - Index|Index]]
+[[00 Understanding HTTP - Index|Index]] · prev: [[Large Requests and Responses|11 Large Requests and Responses]]

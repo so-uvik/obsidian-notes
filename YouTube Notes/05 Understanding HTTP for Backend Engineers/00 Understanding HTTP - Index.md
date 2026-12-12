@@ -1,5 +1,6 @@
 ---
 tags: [http, backend, youtube-notes, index]
+cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 channel: Sriniously
 published: 2024-09-27
@@ -8,26 +9,37 @@ duration: "1:18:13"
 
 # Understanding HTTP for Backend Engineers
 
-> [!info] Source
-> **"5. Understanding HTTP for backend engineers, where it all starts"** by *Sriniously*, part 5 of his backend-from-first-principles series (published 27 Sep 2024, 1 h 18 min).
-> [Open on YouTube](https://www.youtube.com/watch?v=a3C1DMswClQ)
+<div class="note-meta">Sriniously · part 5 of the backend-from-first-principles series · published 27 Sep 2024 · 1 h 18 min</div>
 
 ![](https://www.youtube.com/watch?v=a3C1DMswClQ)
 
-## The whole lesson in six lines
+## The lesson at a glance
 
-1. HTTP is **stateless** and **client-initiated**, and runs on a reliable transport (TCP; QUIC for HTTP/3).
-2. Every exchange is a **request** and a **response**: a first line, **headers**, a blank line, an optional **body**.
-3. **Methods** carry intent. GET/PUT/DELETE are **idempotent** and POST isn't. Use PATCH for partial updates.
-4. Browsers enforce **CORS**: simple requests check `Access-Control-Allow-Origin`, others get an **OPTIONS preflight** first.
-5. **Status codes** say what happened (2xx ok, 3xx redirect, 4xx your fault, 5xx our fault). **Caching** (ETag → 304), **content negotiation** and **compression** make responses efficient.
-6. Connections are **kept alive**, big uploads use **multipart**, big downloads are **streamed**, and **TLS** turns HTTP into HTTPS.
+> [!cornell]
+> > [!cue]
+> > What is HTTP, at its core?
+> >
+> > What does every exchange look like?
+> >
+> > How do methods differ?
+> >
+> > What do browsers add?
+> >
+> > What makes responses efficient?
+> >
+> > What handles big payloads and security?
+>
+> > [!notes]
+> > - **Stateless** and **client-initiated**, over a reliable transport (TCP; QUIC for HTTP/3) → 01, 02
+> > - A **request** and a **response**: first line, **headers**, blank line, optional **body** → 03, 04
+> > - Methods carry intent. GET/PUT/DELETE are **idempotent**, POST isn't. Prefer PATCH → 05
+> > - **CORS**: simple requests check `Access-Control-Allow-Origin`; others get an **OPTIONS preflight** → 06
+> > - **Status codes**, **caching** (ETag → 304), **negotiation** and **compression** → 07, 08, 09
+> > - **Keep-alive** connections, **multipart** uploads, **streamed** downloads, **TLS** → 10, 11, 12
 
 ![[Life of an HTTP Request.excalidraw]]
 
-🗺️ **Visual overview:** [[Topic Map.canvas|Open the Topic Map canvas]]
-
----
+Visual overview: [[Topic Map.canvas|Topic Map canvas]]
 
 ## Topics
 
@@ -35,22 +47,20 @@ duration: "1:18:13"
 |---|---|---|---|
 | 01 | [[HTTP Fundamentals]] | [0:15](https://youtu.be/a3C1DMswClQ?t=15) | Stateless, client–server, runs on TCP |
 | 02 | [[Evolution of HTTP]] | [5:46](https://youtu.be/a3C1DMswClQ?t=346) | 1.0 → 1.1 → 2 → 3, and how each uses connections |
-| 03 | [[HTTP Messages]] | [7:29](https://youtu.be/a3C1DMswClQ?t=449) | Start line · headers · blank line · body |
+| 03 | [[HTTP Messages]] | [7:29](https://youtu.be/a3C1DMswClQ?t=449) | First line · headers · blank line · body |
 | 04 | [[HTTP Headers]] | [9:09](https://youtu.be/a3C1DMswClQ?t=549) | Metadata, four categories, extensibility, remote control |
 | 05 | [[HTTP Methods and Idempotency]] | [16:23](https://youtu.be/a3C1DMswClQ?t=983) | Intent of a request; idempotent vs not; PUT vs PATCH |
-| 06 | [[CORS and the OPTIONS Method]] | [20:07](https://youtu.be/a3C1DMswClQ?t=1207) | Same-origin policy, simple vs preflight flows, Burp demo |
-| 07 | [[HTTP Status Codes]] | [38:51](https://youtu.be/a3C1DMswClQ?t=2331) | 1xx–5xx and the ~20 codes you'll actually use |
+| 06 | [[CORS and the OPTIONS Method]] | [20:07](https://youtu.be/a3C1DMswClQ?t=1207) | Same-origin policy, simple vs preflight, Burp demo |
+| 07 | [[HTTP Status Codes]] | [38:51](https://youtu.be/a3C1DMswClQ?t=2331) | 1xx–5xx and the codes you'll actually use |
 | 08 | [[HTTP Caching]] | [55:20](https://youtu.be/a3C1DMswClQ?t=3320) | Cache-Control, ETag, Last-Modified, 304 |
-| 09 | [[Content Negotiation and Compression]] | [1:02:29](https://youtu.be/a3C1DMswClQ?t=3749) | Accept / Accept-Language / Accept-Encoding; gzip 26 MB → 3.8 MB |
+| 09 | [[Content Negotiation and Compression]] | [1:02:29](https://youtu.be/a3C1DMswClQ?t=3749) | Accept headers; gzip 26 MB → 3.8 MB |
 | 10 | [[Persistent Connections and Keep-Alive]] | [1:08:51](https://youtu.be/a3C1DMswClQ?t=4131) | Reuse one TCP connection; defaults are fine |
-| 11 | [[Large Requests and Responses]] | [1:11:04](https://youtu.be/a3C1DMswClQ?t=4264) | multipart/form-data uploads, streamed responses |
+| 11 | [[Large Requests and Responses]] | [1:11:04](https://youtu.be/a3C1DMswClQ?t=4264) | Multipart uploads, streamed responses |
 | 12 | [[SSL TLS and HTTPS]] | [1:15:18](https://youtu.be/a3C1DMswClQ?t=4518) | TLS encrypts and authenticates; HTTPS = HTTP over TLS |
 
----
+## Cheat sheets
 
-## Cheat sheet
-
-> [!example]- Headers you'll meet every day
+> [!extra]- Headers you'll meet every day
 > | Header | Direction | One-liner |
 > |---|---|---|
 > | `Authorization` | req | Credentials, e.g. `Bearer <jwt>` |
@@ -65,14 +75,12 @@ duration: "1:18:13"
 > | `Set-Cookie` (`HttpOnly`, `Secure`) | res | Store a cookie safely |
 > | `Strict-Transport-Security` | res | HTTPS only from now on |
 
-> [!example]- Status codes you'll actually use
+> [!extra]- Status codes you'll actually use
 > `200` OK · `201` Created · `204` No Content · `301` Moved Permanently · `302` Found (temporary) · `304` Not Modified · `400` Bad Request · `401` Unauthenticated · `403` Forbidden · `404` Not Found · `405` Method Not Allowed · `409` Conflict · `429` Too Many Requests · `500` Internal Server Error · `502` Bad Gateway · `503` Service Unavailable · `504` Gateway Timeout
 
----
+## How to use these notes
 
-## How these notes are organised
-
-- Each topic has its **own folder** with the note, its **Excalidraw diagrams** (open them to edit) and an **`assets/`** folder of **screenshots from the video**.
-- Every section has a ▶ timestamp link that jumps straight to that moment in the video.
-- **`Beyond the video`** callouts are extra context I added (accuracy notes, practical gotchas). Everything else follows the video.
-- Each note ends with **Quick recall** questions. They're folded, so try to answer before expanding.
+- **Cornell layout:** cover the right column and answer the questions on the left, then check yourself.
+- **Flashcards:** every note ends with cards in the `#flashcards/http/...` decks for the Spaced Repetition plugin.
+- **Timestamps:** the small pills next to headings jump to that moment in the video.
+- **Beyond the video:** the folded asides are context I added. Everything else follows the video.
