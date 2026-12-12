@@ -3,5 +3,6 @@
   "theme": "obsidian",
   "accentColor": "",
   "textFontFamily": "Rubik",
-  "interfaceFontFamily": ""
+  "interfaceFontFamily": "",
+  "showRibbon": true
 }
