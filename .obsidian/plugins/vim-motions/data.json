@@ -64,8 +64,8 @@
   "yankHighlightMode": "solid",
   "yankHighlightDuration": 200,
   "signcolumn": "auto",
-  "number": true,
-  "relativenumber": true,
+  "number": false,
+  "relativenumber": false,
   "numberwidth": 2,
   "linenumbermode": "hybrid",
   "statuscolumn": "",
@@ -77,7 +77,7 @@
   "enableHintMode": true,
   "hintModeLabels": "asdfghjkl",
   "hintModeHotkey": "",
-  "scrolloffLines": 8,
+  "scrolloffLines": 5,
   "multilineScanLimit": 20,
   "easyMotionLabels": "asdghklqwertyuiopzxcvbnmfj",
   "labelFontSize": 14,
@@ -89,7 +89,7 @@
     "replace": "underline",
     "operatorPending": "underline"
   },
-  "clipboard": "unnamedplus",
+  "clipboard": "",
   "tabstop": 4,
   "shiftwidth": 4,
   "expandtab": true,
@@ -276,7 +276,34 @@
       "filePath": "Typescript/Chapter 13/Generic Constraints.md",
       "line": 0,
       "ch": 14
+    },
+    {
+      "filePath": "Typescript/Chapter 13/Generics.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "YouTube Notes/05 Understanding HTTP for Backend Engineers/01 HTTP Fundamentals/HTTP Fundamentals.md",
+      "line": 5,
+      "ch": 0
+    },
+    {
+      "filePath": "YouTube Notes/05 Understanding HTTP for Backend Engineers/02 Evolution of HTTP/Evolution of HTTP.md",
+      "line": 5,
+      "ch": 0
+    },
+    {
+      "filePath": "YouTube Notes/05 Understanding HTTP for Backend Engineers/03 HTTP Messages/HTTP Messages.md",
+      "line": 5,
+      "ch": 0
     }
   ],
-  "persistedFolds": {}
+  "persistedFolds": {},
+  "configOverrides": {
+    "scrolloffLines": 8,
+    "enableTextObjects": true,
+    "clipboard": "unnamedplus",
+    "number": true,
+    "relativenumber": true
+  }
 }
