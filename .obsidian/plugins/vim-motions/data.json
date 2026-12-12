@@ -1,4 +1,5 @@
 {
+  "vimEnabled": true,
   "enableOnMobile": false,
   "enableTextObjects": true,
   "enableNavigation": true,
@@ -8,6 +9,7 @@
   "picker": true,
   "pickerLeaderMappings": true,
   "pickerMatcherEngine": "ufuzzy",
+  "pickerNonMarkdownPreview": "rendered",
   "pickerOmnisearch": true,
   "pickerTasks": true,
   "pickerDataview": true,
@@ -15,6 +17,12 @@
   "ripgrepBinaryPath": "",
   "ripgrepArgs": "--smart-case --glob \"*.md\"",
   "grepMode": "ripgrep",
+  "neovimRpcEnabled": false,
+  "neovimToggleInFlight": false,
+  "neovimBinaryPath": "",
+  "neovimConfigPath": "",
+  "neovimConfigExportAutoRefresh": false,
+  "neovimConfigExportFingerprint": "",
   "configMode": "lua-vimrc",
   "enableStatusBar": true,
   "enableChordDisplay": true,
@@ -45,13 +53,19 @@
   "enableReplaceWithRegister": true,
   "enableDial": false,
   "listContinuationOnOpen": true,
+  "normalTabIndent": false,
+  "hoverFocus": false,
+  "markdownIndent": false,
   "enableTableNav": true,
-  "tableWidgetMode": "native",
+  "tableWidgetMode": "auto",
+  "tableWidgetAutoMigrated": true,
+  "tableAutoRealign": "off",
+  "tableColumnHighlight": true,
   "yankHighlightMode": "solid",
   "yankHighlightDuration": 200,
   "signcolumn": "auto",
-  "number": false,
-  "relativenumber": false,
+  "number": true,
+  "relativenumber": true,
   "numberwidth": 2,
   "linenumbermode": "hybrid",
   "statuscolumn": "",
@@ -63,7 +77,7 @@
   "enableHintMode": true,
   "hintModeLabels": "asdfghjkl",
   "hintModeHotkey": "",
-  "scrolloffLines": 5,
+  "scrolloffLines": 8,
   "multilineScanLimit": 20,
   "easyMotionLabels": "asdghklqwertyuiopzxcvbnmfj",
   "labelFontSize": 14,
@@ -75,13 +89,14 @@
     "replace": "underline",
     "operatorPending": "underline"
   },
-  "clipboard": "",
+  "clipboard": "unnamedplus",
   "tabstop": 4,
   "shiftwidth": 4,
   "expandtab": true,
   "pcre": true,
   "insertmodeescape": "",
   "insertmodeescapetimeout": 1000,
+  "escapeLeavesInsert": true,
   "operatorshadowtimeout": 1000,
   "textwidth": 80,
   "whichKeyMode": "off",
@@ -94,6 +109,7 @@
   "vimrcPath": "",
   "luaConfigPath": "",
   "showConfigNotifications": true,
+  "globalConfigSearch": false,
   "leaderBindings": [],
   "foldAwareNavigation": true,
   "foldPersistence": false,
@@ -133,6 +149,9 @@
     "close": [
       "Escape",
       "C-c"
+    ],
+    "yank": [
+      "C-y"
     ]
   },
   "imEnabled": false,
@@ -149,7 +168,7 @@
   "snippetDirectory": "",
   "snippetTriggerMode": "both",
   "enableVimTextareas": false,
-  "conflictNoticeDismissedVersion": "0.131.0",
+  "conflictNoticeDismissedVersion": "1.7.0",
   "enableUndoTree": true,
   "undoFile": false,
   "undoTreeMaxNodes": 1000,
@@ -164,6 +183,7 @@
   "smearTrailingStiffness": 0.3,
   "smearDamping": 0.85,
   "smearMaxLength": 400,
+  "pluginAutoFetch": false,
   "persistedMarks": [],
   "harpoonPins": [],
   "persistedJumpList": [
@@ -258,12 +278,5 @@
       "ch": 14
     }
   ],
-  "persistedFolds": {},
-  "configOverrides": {
-    "clipboard": "unnamedplus",
-    "scrolloffLines": 8,
-    "enableTextObjects": true,
-    "number": true,
-    "relativenumber": true
-  }
+  "persistedFolds": {}
 }
