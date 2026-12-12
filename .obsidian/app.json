@@ -3,5 +3,5 @@
   "settingsPopoutWindow": false,
   "showLineNumber": false,
   "newFileLocation": "current",
-  "readableLineLength": false
+  "readableLineLength": true
 }
