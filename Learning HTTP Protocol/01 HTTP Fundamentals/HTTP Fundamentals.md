@@ -3,7 +3,7 @@ HTTP (HyperText Transfer Protocol) is the protocol that browsers and other clien
 Two ideas sit at the heart of HTTP: it is **stateless**, and it follows the **client-server model**.
 
 
-![[http-client-server-sketch.jpg|700]]
+![[HTTP Client and Server.sketch|700]]
 
 
 # Statelessness

@@ -47,7 +47,7 @@ Describe the **body**, so the receiver knows how to read it.
 - `ETag`: an identifier for this exact version of the resource, mostly used for caching.
 
 
-![[representation-and-security-headers.jpg|700]]
+![[Representation and Security Headers.sketch|700]]
 
 
 ## Security Headers
