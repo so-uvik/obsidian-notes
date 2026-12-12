@@ -1,37 +1,289 @@
 {
-	"nodes":[
-		{"id":"idx","type":"text","text":"## [[00 Understanding HTTP - Index|Understanding HTTP]]\nSriniously · 1:18:13\nStart at **01**, follow the arrows.","x":560,"y":-260,"width":400,"height":170,"color":"6"},
-		{"id":"g1","type":"group","x":-60,"y":0,"width":760,"height":420,"label":"Connection layer","color":"5"},
-		{"id":"n01","type":"text","text":"**[[HTTP Fundamentals|01 · HTTP Fundamentals]]**\nStateless · client–server · runs on TCP","x":-30,"y":50,"width":320,"height":140},
-		{"id":"n02","type":"text","text":"**[[Evolution of HTTP|02 · Evolution of HTTP]]**\n1.0 → 1.1 → 2 → 3 (QUIC/UDP)","x":350,"y":50,"width":320,"height":140},
-		{"id":"n12","type":"text","text":"**[[SSL TLS and HTTPS|12 · SSL, TLS and HTTPS]]**\nHTTPS = HTTP over TLS","x":-30,"y":250,"width":320,"height":140},
-		{"id":"n10","type":"text","text":"**[[Persistent Connections and Keep-Alive|10 · Keep-Alive]]**\nReuse one TCP connection","x":350,"y":250,"width":320,"height":140},
-		{"id":"g2","type":"group","x":820,"y":0,"width":760,"height":420,"label":"The message","color":"4"},
-		{"id":"n03","type":"text","text":"**[[HTTP Messages|03 · HTTP Messages]]**\nStart line · headers · blank line · body","x":850,"y":50,"width":320,"height":140},
-		{"id":"n04","type":"text","text":"**[[HTTP Headers|04 · HTTP Headers]]**\nRequest · general · representation · security","x":1230,"y":50,"width":320,"height":140},
-		{"id":"n05","type":"text","text":"**[[HTTP Methods and Idempotency|05 · Methods & Idempotency]]**\nGET POST PUT PATCH DELETE","x":850,"y":250,"width":320,"height":140},
-		{"id":"n06","type":"text","text":"**[[CORS and the OPTIONS Method|06 · CORS & OPTIONS]]**\nSimple vs preflight (browser rule)","x":1230,"y":250,"width":320,"height":140,"color":"1"},
-		{"id":"g3","type":"group","x":-60,"y":500,"width":1640,"height":240,"label":"The response","color":"2"},
-		{"id":"n07","type":"text","text":"**[[HTTP Status Codes|07 · Status Codes]]**\n1xx–5xx, the ~20 you need","x":-30,"y":560,"width":320,"height":140},
-		{"id":"n08","type":"text","text":"**[[HTTP Caching|08 · HTTP Caching]]**\nCache-Control · ETag · 304","x":380,"y":560,"width":320,"height":140},
-		{"id":"n09","type":"text","text":"**[[Content Negotiation and Compression|09 · Negotiation & Compression]]**\nAccept-* · gzip 26 MB → 3.8 MB","x":790,"y":560,"width":320,"height":140},
-		{"id":"n11","type":"text","text":"**[[Large Requests and Responses|11 · Large Requests & Responses]]**\nmultipart uploads · streaming","x":1200,"y":560,"width":320,"height":140}
+	"nodes": [
+		{
+			"id": "idx",
+			"type": "text",
+			"text": "## [[00 Understanding HTTP - Index|Understanding HTTP]]\nStart at **01** and follow the arrows.",
+			"x": 560,
+			"y": -260,
+			"width": 400,
+			"height": 170,
+			"color": "6"
+		},
+		{
+			"id": "g1",
+			"type": "group",
+			"x": -60,
+			"y": 0,
+			"width": 760,
+			"height": 420,
+			"label": "Connection layer",
+			"color": "5"
+		},
+		{
+			"id": "n01",
+			"type": "text",
+			"text": "**[[HTTP Fundamentals|01 · HTTP Fundamentals]]**\nStateless · client–server · runs on TCP",
+			"x": -30,
+			"y": 50,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n02",
+			"type": "text",
+			"text": "**[[Evolution of HTTP|02 · Evolution of HTTP]]**\n1.0 → 1.1 → 2 → 3 (QUIC/UDP)",
+			"x": 350,
+			"y": 50,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n12",
+			"type": "text",
+			"text": "**[[SSL TLS and HTTPS|12 · SSL, TLS and HTTPS]]**\nHTTPS = HTTP over TLS",
+			"x": -30,
+			"y": 250,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n10",
+			"type": "text",
+			"text": "**[[Persistent Connections and Keep-Alive|10 · Keep-Alive]]**\nReuse one TCP connection",
+			"x": 350,
+			"y": 250,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "g2",
+			"type": "group",
+			"x": 820,
+			"y": 0,
+			"width": 760,
+			"height": 600,
+			"label": "The message",
+			"color": "4"
+		},
+		{
+			"id": "n03",
+			"type": "text",
+			"text": "**[[HTTP Messages|03 · HTTP Messages]]**\nStart line · headers · blank line · body",
+			"x": 850,
+			"y": 50,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n04",
+			"type": "text",
+			"text": "**[[HTTP Headers|04 · HTTP Headers]]**\nRequest · general · representation · security",
+			"x": 1230,
+			"y": 50,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n05",
+			"type": "text",
+			"text": "**[[HTTP Methods and Idempotency|05 · Methods & Idempotency]]**\nGET POST PUT PATCH DELETE",
+			"x": 850,
+			"y": 250,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n06",
+			"type": "text",
+			"text": "**[[CORS and the OPTIONS Method|06 · CORS & OPTIONS]]**\nSimple vs preflight (browser rule)",
+			"x": 1230,
+			"y": 250,
+			"width": 320,
+			"height": 140,
+			"color": "1"
+		},
+		{
+			"id": "g3",
+			"type": "group",
+			"x": -60,
+			"y": 680,
+			"width": 1640,
+			"height": 240,
+			"label": "The response",
+			"color": "2"
+		},
+		{
+			"id": "n07",
+			"type": "text",
+			"text": "**[[HTTP Status Codes|07 · Status Codes]]**\n1xx–5xx, the ~20 you need",
+			"x": -30,
+			"y": 740,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n08",
+			"type": "text",
+			"text": "**[[HTTP Caching|08 · HTTP Caching]]**\nCache-Control · ETag · 304",
+			"x": 380,
+			"y": 740,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n09",
+			"type": "text",
+			"text": "**[[Content Negotiation and Compression|09 · Negotiation & Compression]]**\nAccept-* · gzip 26 MB → 3.8 MB",
+			"x": 790,
+			"y": 740,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n11",
+			"type": "text",
+			"text": "**[[Large Requests and Responses|11 · Large Requests & Responses]]**\nmultipart uploads · streaming",
+			"x": 1200,
+			"y": 740,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "n06b",
+			"type": "text",
+			"text": "**[[CORS Demo with Burp Suite|06 · CORS demo]]**\nThe same flows with real traffic",
+			"x": 1230,
+			"y": 440,
+			"width": 320,
+			"height": 110
+		}
 	],
-	"edges":[
-		{"id":"e-idx-n01","fromNode":"idx","fromSide":"left","toNode":"n01","toSide":"top","label":"start here"},
-		{"id":"e-n01-n02","fromNode":"n01","fromSide":"right","toNode":"n02","toSide":"left","label":"versions"},
-		{"id":"e-n02-n10","fromNode":"n02","fromSide":"bottom","toNode":"n10","toSide":"top","label":"1.1 made it default"},
-		{"id":"e-n01-n12","fromNode":"n01","fromSide":"bottom","toNode":"n12","toSide":"top","label":"secure it"},
-		{"id":"e-n01-n03","fromNode":"n01","fromSide":"top","toNode":"n03","toSide":"top","label":"what travels"},
-		{"id":"e-n03-n04","fromNode":"n03","fromSide":"right","toNode":"n04","toSide":"left"},
-		{"id":"e-n03-n05","fromNode":"n03","fromSide":"bottom","toNode":"n05","toSide":"top"},
-		{"id":"e-n05-n06","fromNode":"n05","fromSide":"right","toNode":"n06","toSide":"left","label":"OPTIONS"},
-		{"id":"e-n04-n06","fromNode":"n04","fromSide":"bottom","toNode":"n06","toSide":"top","label":"Origin / Access-Control-*"},
-		{"id":"e-n03-n07","fromNode":"n03","fromSide":"left","toNode":"n07","toSide":"top","label":"status line"},
-		{"id":"e-n07-n08","fromNode":"n07","fromSide":"right","toNode":"n08","toSide":"left","label":"304"},
-		{"id":"e-n04-n08","fromNode":"n04","fromSide":"bottom","toNode":"n08","toSide":"top","label":"Cache-Control, ETag"},
-		{"id":"e-n04-n09","fromNode":"n04","fromSide":"bottom","toNode":"n09","toSide":"top","label":"Accept-*"},
-		{"id":"e-n09-n11","fromNode":"n09","fromSide":"right","toNode":"n11","toSide":"left","label":"big bodies"},
-		{"id":"e-n10-n11","fromNode":"n10","fromSide":"bottom","toNode":"n11","toSide":"top","label":"streams stay open"}
+	"edges": [
+		{
+			"id": "e-idx-n01",
+			"fromNode": "idx",
+			"fromSide": "left",
+			"toNode": "n01",
+			"toSide": "top",
+			"label": "start here"
+		},
+		{
+			"id": "e-n01-n02",
+			"fromNode": "n01",
+			"fromSide": "right",
+			"toNode": "n02",
+			"toSide": "left",
+			"label": "versions"
+		},
+		{
+			"id": "e-n02-n10",
+			"fromNode": "n02",
+			"fromSide": "bottom",
+			"toNode": "n10",
+			"toSide": "top",
+			"label": "1.1 made it default"
+		},
+		{
+			"id": "e-n01-n12",
+			"fromNode": "n01",
+			"fromSide": "bottom",
+			"toNode": "n12",
+			"toSide": "top",
+			"label": "secure it"
+		},
+		{
+			"id": "e-n01-n03",
+			"fromNode": "n01",
+			"fromSide": "top",
+			"toNode": "n03",
+			"toSide": "top",
+			"label": "what travels"
+		},
+		{
+			"id": "e-n03-n04",
+			"fromNode": "n03",
+			"fromSide": "right",
+			"toNode": "n04",
+			"toSide": "left"
+		},
+		{
+			"id": "e-n03-n05",
+			"fromNode": "n03",
+			"fromSide": "bottom",
+			"toNode": "n05",
+			"toSide": "top"
+		},
+		{
+			"id": "e-n05-n06",
+			"fromNode": "n05",
+			"fromSide": "right",
+			"toNode": "n06",
+			"toSide": "left",
+			"label": "OPTIONS"
+		},
+		{
+			"id": "e-n04-n06",
+			"fromNode": "n04",
+			"fromSide": "bottom",
+			"toNode": "n06",
+			"toSide": "top",
+			"label": "Origin / Access-Control-*"
+		},
+		{
+			"id": "e-n03-n07",
+			"fromNode": "n03",
+			"fromSide": "left",
+			"toNode": "n07",
+			"toSide": "top",
+			"label": "status line"
+		},
+		{
+			"id": "e-n07-n08",
+			"fromNode": "n07",
+			"fromSide": "right",
+			"toNode": "n08",
+			"toSide": "left",
+			"label": "304"
+		},
+		{
+			"id": "e-n04-n08",
+			"fromNode": "n04",
+			"fromSide": "bottom",
+			"toNode": "n08",
+			"toSide": "top",
+			"label": "Cache-Control, ETag"
+		},
+		{
+			"id": "e-n04-n09",
+			"fromNode": "n04",
+			"fromSide": "bottom",
+			"toNode": "n09",
+			"toSide": "top",
+			"label": "Accept-*"
+		},
+		{
+			"id": "e-n09-n11",
+			"fromNode": "n09",
+			"fromSide": "right",
+			"toNode": "n11",
+			"toSide": "left",
+			"label": "big bodies"
+		},
+		{
+			"id": "e-n10-n11",
+			"fromNode": "n10",
+			"fromSide": "bottom",
+			"toNode": "n11",
+			"toSide": "top",
+			"label": "streams stay open"
+		},
+		{
+			"id": "e-n06-n06b",
+			"fromNode": "n06",
+			"fromSide": "bottom",
+			"toNode": "n06b",
+			"toSide": "top"
+		}
 	]
 }

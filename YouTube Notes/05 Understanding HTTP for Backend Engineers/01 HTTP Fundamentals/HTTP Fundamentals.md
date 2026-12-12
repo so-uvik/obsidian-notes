@@ -1,58 +1,48 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "0:15 HTTP intro"
----
+HTTP (HyperText Transfer Protocol) is the protocol that browsers and other clients use to talk to servers. The client sends a **request**, the server sends back a **response**, and almost everything a backend does starts with one of these exchanges.
 
-# 01 · HTTP Fundamentals
+Two ideas sit at the heart of HTTP: it is **stateless**, and it follows the **client-server model**.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=15">0:15 HTTP intro</a></small>
+![[http-client-server-sketch.jpg|700]]
 
-HTTP is how clients (browsers, apps) and servers talk. Two ideas sit at its heart: it is **stateless** (every request stands alone) and it follows the **client–server model** (the client always starts the conversation). It runs on top of a reliable transport, usually **TCP**.
+# Statelessness
 
-![[http-client-server-sketch.jpg|504]]
-<small>The whiteboard from the video (<a href="https://youtu.be/a3C1DMswClQ?t=24">0:24</a>)</small>
+HTTP has no memory. Once the server has responded to a request, it forgets about it completely, and the next request is treated as a brand-new, unrelated event.
 
-## Idea 1: Statelessness
+That means every request has to carry everything the server needs to handle it: the URL, the method, the headers, and any authentication data like a token or a cookie.
 
-**Stateless = the server has no memory of past interactions.** [0:30](https://youtu.be/a3C1DMswClQ?t=30)
+Let's say you open your profile page, and a second later your orders page. It's the same user, but the browser still sends the auth token again with the second request, because the server has no idea the first one ever happened.
 
-- Every request carries **everything** the server needs to process it: URL, method, headers, auth tokens or cookies.
-- After responding, the server **forgets** the request. The next request is treated as a brand-new, unrelated event.
-- Example: to load a user profile, the client must send credentials (cookie / token) **on every request**, so the server knows who is asking.
+![[Stateless Client-Server Model.excalidraw|700]]
 
-![[Stateless Client-Server Model.excalidraw]]
+## Why design it this way?
 
-### Why design it this way?
+- `Simplicity`: the server doesn't have to store session information for every client, which saves resources and complexity.
+- `Scalability`: since no server remembers anything, any request can be handled by any server. You can put ten servers behind a load balancer and it just works.
+- `Resilience`: if a server crashes, no "conversation" is lost, because there never was one.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=85">1:25</a></small>
+>[!tip]
+>So how do logins and shopping carts work if HTTP forgets everything? State is added *on top* of HTTP using cookies, sessions or tokens. The client sends a small piece of identifying data with every request, and the server uses it to look up who you are.
 
-| Benefit | Why |
-|---|---|
-| **Simplicity** | The server doesn't need to store session information (no extra resources, no extra complexity). |
-| **Scalability** | Any request can go to any server, because no single server has to remember a session. |
-| **Resilience** | If a server crashes, no client "conversation state" is lost, because there was none to lose. |
+# The Client-Server Model
 
-**But apps *need* state (logins, shopping carts).** Because HTTP is stateless, developers **layer state on top** using cookies, sessions or tokens. These come later in the series. [2:06](https://youtu.be/a3C1DMswClQ?t=126)
+The **client** is usually a browser or an app. It always starts the conversation, and it has to give the server everything it needs: the URL, the headers, the body.
 
-## Idea 2: The client–server model
+The **server** hosts resources (websites, APIs, files). It waits for requests, processes them, and responds with whatever was asked for: an HTML page, some JSON, a file, or an error message.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=140">2:20</a></small>
+The communication is always initiated by the client. A plain HTTP server never reaches out on its own.
 
-- **Client**: usually a web browser or an app. It *initiates* communication and must supply all the info the server needs (URL, headers, everything).
-- **Server**: hosts resources (websites, APIs, files), **waits** for requests, processes them and sends back a response: an HTML page, JSON, a text file, an error message…
-- **Rule:** communication is **always initiated by the client**. A plain HTTP server never starts the conversation.
+You'll often hear HTTP and HTTPS used interchangeably, and for most of these notes that's fine. HTTPS is simply HTTP with encryption added on top. More on that in [[SSL TLS and HTTPS]].
 
-**HTTP vs HTTPS.** For this whole lesson, treat them as interchangeable. HTTPS is "just" HTTP with encryption and certificates (TLS) added. See [[SSL TLS and HTTPS]]. [3:13](https://youtu.be/a3C1DMswClQ?t=193)
+# What HTTP Runs On
 
-## What HTTP runs on: TCP
+Before a client and a server can exchange any messages, they need a connection between them. HTTP's actual requirement here is pretty modest: the transport underneath must be **reliable**, meaning messages shouldn't silently get lost.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=238">3:58</a></small>
+There are two common transport protocols:
 
-- Before any message is exchanged, the client and server need a **connection** (a medium to talk over).
-- HTTP's actual requirement is modest: the transport must be **reliable** (not lose messages, or at least report an error). It does *not* strictly require a connection-based protocol.
-- Of the two common transports, **TCP** (reliable, connection-based) and **UDP** (fast, no guarantees), HTTP traditionally uses **TCP**.
-- TCP opens a connection with a **3-way handshake**. That's network-engineering territory; look it up if curious.
+- `TCP`: reliable and connection-based. Lost data is re-sent and everything arrives in order.
+- `UDP`: fast, but with no guarantees about delivery or order.
+
+Because of the reliability requirement, HTTP has traditionally run on **TCP**. A TCP connection is opened with a 3-way handshake before the first HTTP byte is sent:
 
 ```mermaid
 sequenceDiagram
@@ -64,35 +54,15 @@ sequenceDiagram
     C->>S: HTTP request
     S->>C: HTTP response
 ```
-<small>Beyond the video: the TCP 3-way handshake that happens before the first HTTP byte.</small>
 
-### The OSI model: where we work
+HTTP/3 is the exception: it runs on QUIC, which sits on top of UDP and re-implements reliability itself. See [[Evolution of HTTP]].
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=280">4:40</a></small>
+## Where backend engineers work
 
-![[osi-7-layers.jpg|380]]
-<small>The OSI model slide (<a href="https://youtu.be/a3C1DMswClQ?t=285">4:45</a>)</small>
+Networking is usually explained with the OSI model, which splits communication into seven layers:
 
-Backend engineers live mostly at the **top layer: L7, the Application layer**. Handshakes, TLS encryption and packets border on the lower layers. They're good to know, but a rabbit hole for now.
+![[osi-7-layers.jpg|700]]
 
-![[HTTP in the Network Stack.excalidraw]]
+As a backend engineer you'll spend almost all of your time in the top layer, **Layer 7 (Application)**: methods, headers, status codes and bodies. Handshakes, encryption setup and packets live in the lower layers. They're good to know about, but you rarely deal with them directly.
 
-HTTP/3 breaks the "always TCP" rule: it runs on **QUIC over UDP**. QUIC re-implements reliability itself, which still satisfies HTTP's "reliable transport" requirement. See [[Evolution of HTTP]].
-
-## Flashcards
-#flashcards/http/fundamentals
-
-What does it mean that HTTP is stateless?::The server keeps no memory of earlier requests. Each request must carry everything needed to handle it.
-
-Name three benefits of statelessness.::Simpler servers (no session storage), easy horizontal scaling, and resilience (a crash loses no session state).
-
-If HTTP is stateless, how do logins work?::State is layered on top: the client sends a cookie, session ID or token with every request.
-
-Who always starts an HTTP exchange?::The client. The server only responds.
-
-What does HTTP require from its transport layer?::Reliability: messages must not be lost silently. TCP provides it, and HTTP/3 gets it from QUIC over UDP.
-
-Which OSI layer do backend engineers mostly work in?::Layer 7, the application layer.
-
----
-← [[00 Understanding HTTP - Index|Index]] · [[Evolution of HTTP|02 Evolution of HTTP]] →
+![[HTTP in the Network Stack.excalidraw|700]]

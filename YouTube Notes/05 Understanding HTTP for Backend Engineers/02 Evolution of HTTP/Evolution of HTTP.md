@@ -1,61 +1,40 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "5:46 Evolution of HTTP"
----
+HTTP has gone through several versions. The core idea (requests and responses) never changed. What changed is **how the client and server use connections** to send those messages.
 
-# 02 · Evolution of HTTP
+![[evolution-of-http-versions.jpg|700]]
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=346">5:46 Evolution of HTTP</a></small>
+# Version by Version
 
-Each HTTP version changed **how clients and servers use connections**. 1.0 opened a new connection per request, 1.1 reused one, 2 multiplexed many streams over one, and 3 moved to QUIC over UDP.
+## HTTP/1.0 (1996)
 
-![[evolution-of-http-versions.jpg|420]]
-<small>Slide from the video (<a href="https://youtu.be/a3C1DMswClQ?t=347">5:47</a>)</small>
+Every request opened a **brand-new TCP connection**, and the connection was closed as soon as the response came back. Ten images on a page meant ten handshakes, which made it slow and wasteful.
 
-![[HTTP Versions and Connections.excalidraw]]
+## HTTP/1.1 (1997)
 
-## Version by version
+Introduced **persistent connections**: one TCP connection stays open and is reused for many requests and responses. It also added **chunked transfer encoding** (sending a body in pieces) and **better caching**. See [[Persistent Connections and Keep-Alive]].
 
-| Version | Year | What changed | Problem it solved |
-|---|---|---|---|
-| **HTTP/1.0** | 1996 | Each request opened a **new connection**, closed after the response | n/a (this *was* the problem: slow, wasteful) |
-| **HTTP/1.1** | 1997 | **Persistent connections**: many requests/responses over the same TCP connection. Also **chunked transfer encoding** and **better caching** | Constant connection setup/teardown |
-| **HTTP/2** | 2015 | **Multiplexing**: many requests/responses *at the same time* over one connection. **Binary framing** instead of text, **header compression (HPACK)**, **server push** | Requests on 1.1 waiting in line |
-| **HTTP/3** | 2022 | Built on **QUIC**, a transport over **UDP** instead of TCP. Faster connection setup, lower latency, better handling of packet loss, multiplexing **without head-of-line blocking** | TCP-level head-of-line blocking in HTTP/2 |
+HTTP/1.1 is still the universal baseline. Every client and server speaks it, and it's the format tools like Burp Suite, curl and DevTools show you.
 
-[1.0 & 1.1 at 5:55](https://youtu.be/a3C1DMswClQ?t=355) · [HTTP/2 at 6:25](https://youtu.be/a3C1DMswClQ?t=385) · [HTTP/3 at 6:41](https://youtu.be/a3C1DMswClQ?t=401)
+## HTTP/2 (2015)
 
-## Head-of-line blocking, in plain words
+Introduced **multiplexing**: many requests and responses can travel over a single connection *at the same time*. To make that possible, messages are split into **binary frames** instead of plain text. It also added **header compression (HPACK)** and **server push**, where the server sends resources before they're asked for.
 
-- **HTTP/1.1:** one connection handles one request at a time, so a slow response blocks everything queued behind it.
-- **HTTP/2:** many streams share one TCP connection. But TCP delivers bytes strictly *in order*, so if **one packet is lost, every stream waits** for its retransmission.
-- **HTTP/3:** QUIC tracks each stream separately over UDP, so a lost packet only stalls **its own** stream.
+Server push never really caught on. Chrome turned it off in 2022, so you can treat it as history.
 
-> [!tip] What to actually remember (the speaker's advice)
-> This is a networking rabbit hole. For backend work, remember that **the client and server establish some kind of network connection, and messages are sent and received over it.** [7:10](https://youtu.be/a3C1DMswClQ?t=430)
+## HTTP/3 (2022)
 
-### Where things stand today
+Built on **QUIC**, which runs over **UDP** instead of TCP. Connections are set up faster, latency is lower, packet loss is handled better, and multiplexing works without head-of-line blocking.
 
-<small>Extra context, not from the video.</small>
+The slide above dates HTTP/3 to 2019. That's when the drafts were around; the standard itself was published in 2022.
 
-- HTTP/1.1 is still the **universal baseline**: every client and server speaks it, and it's what you'll read in tools like Burp, curl and DevTools.
-- HTTP/2 **server push** never caught on. Chrome turned it off in 2022, so treat it as historical. Preload hints are used instead.
-- The slide in the video dates HTTP/3 to 2019, when drafts were around. The standard (RFC 9114) was published in 2022.
-- The persistent connections that 1.1 introduced get their own note: [[Persistent Connections and Keep-Alive]].
+![[HTTP Versions and Connections.excalidraw|700]]
 
-## Flashcards
-#flashcards/http/evolution
+# Head-of-line Blocking
 
-What was the main inefficiency of HTTP/1.0?::A new TCP connection was opened and closed for every request/response.
+This is the problem each version kept trying to fix. Something slow at the front of a queue holds up everything behind it.
 
-What three improvements did HTTP/1.1 bring?::Persistent connections, chunked transfer encoding, and better caching.
+- `HTTP/1.1`: a connection handles one request at a time, so one slow response blocks the requests queued behind it.
+- `HTTP/2`: all requests share one TCP connection as separate streams. But TCP delivers bytes strictly in order, so if a single packet is lost, **every** stream has to wait for it to be re-sent.
+- `HTTP/3`: QUIC tracks each stream separately, so a lost packet only holds up its own stream.
 
-What is multiplexing in HTTP/2?::Sending multiple requests/responses concurrently over a single connection, split into binary frames.
-
-What transport does HTTP/3 use?::QUIC, which runs over UDP.
-
-Why does HTTP/2 still have head-of-line blocking?::All streams share one TCP connection, and TCP delivers in order, so one lost packet stalls every stream.
-
----
-← [[HTTP Fundamentals|01 HTTP Fundamentals]] · [[00 Understanding HTTP - Index|Index]] · [[HTTP Messages|03 HTTP Messages]] →
+>[!tip]
+>You don't need to memorise all of this for backend work. The part that matters is that the client and server establish some kind of connection, and messages are sent and received over it.

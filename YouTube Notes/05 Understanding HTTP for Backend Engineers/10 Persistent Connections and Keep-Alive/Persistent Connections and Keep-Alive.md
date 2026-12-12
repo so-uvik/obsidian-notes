@@ -1,60 +1,50 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "1:08:51 Persistent connections and keep-alive"
----
+Every HTTP exchange travels over a TCP connection, and opening and closing a TCP connection isn't free. **Persistent connections** let the client and server reuse one connection for many requests.
 
-# 10 · Persistent Connections and Keep-Alive
+# The Problem
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=4131">1:08:51 Keep-alive</a></small>
+In HTTP/1.0, every request/response cycle needed its **own** connection: open it with a handshake, send the request, get the response, close it. Then do it all again for the next request. Setting up and tearing down connections is slow and resource-intensive.
 
-Opening and closing a TCP connection for every request (HTTP/1.0) is slow and resource-hungry. **HTTP/1.1 keeps connections open by default** and reuses one connection for many requests until either side closes it. The `Connection: keep-alive` / `Keep-Alive: timeout=…, max=…` headers can tune this, and `Connection: close` turns it off. **The defaults are fine. You'll rarely touch this.**
+# The Fix
 
-## The problem and the fix
+HTTP/1.1 made connections **persistent by default**. Once a connection is open, it stays open and is reused for further requests and responses, until either the client or the server decides to close it.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=4131">1:08:51</a></small>
+This mechanism is called **keep-alive**.
 
-- **HTTP/1.0:** every request/response cycle needed a **separate connection**. Establishing and closing TCP connections is **resource-intensive and slow**.
-- **HTTP/1.1:** **persistent connections**, so one TCP connection is reused for **multiple requests and responses**, avoiding the open/close overhead each time.
-- **Keep-alive** is the mechanism behind this: client and server reuse the connection **until one of them decides to close it**.
+![[Keep-Alive Timeline.excalidraw|700]]
 
-![[Keep-Alive Timeline.excalidraw]]
+Fewer connections means lower latency and less work for both sides.
 
-## Three things to remember
+# The Headers
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=4186">1:09:46</a></small>
+You don't need to do anything to get persistent connections in HTTP/1.1. But there are a couple of headers that control it:
 
-1. **In HTTP/1.1, connections are persistent by default.** You don't need to do anything. They stay open for further requests unless explicitly closed. Fewer connections means lower latency and fewer resources used.
-2. **`Connection: keep-alive`** is still sometimes sent to **explicitly** ask for the connection to stay open. The `Keep-Alive` header can add options:
-   ```http
-   Connection: keep-alive
-   Keep-Alive: timeout=5, max=100
-   ```
-   `timeout` = how long (seconds) an idle connection stays open · `max` = how many requests before it's closed.
-3. **`Connection: close`** closes the connection right after the response. This was the **HTTP/1.0 default**, and you can still force it in 1.1. [1:10:42](https://youtu.be/a3C1DMswClQ?t=4242)
+```http
+Connection: keep-alive
+Keep-Alive: timeout=5, max=100
+```
 
-**You've already seen this in the demos.** Every Express response in the Burp screenshots carries `Connection: keep-alive` and `Keep-Alive: timeout=5`. That's Node's default 5-second idle timeout (e.g. [[HTTP Caching]] screenshots).
+- `Connection: keep-alive`: explicitly asks to keep the connection open.
+- `timeout`: how many seconds an idle connection stays open before it's closed.
+- `max`: how many requests the connection can serve before it's closed.
 
-> [!warning] A classic production gotcha
-> If your Node app sits behind a **load balancer** (AWS ALB, nginx…) whose idle timeout is **longer** than Node's `keepAliveTimeout` (5 s by default), the balancer may reuse a connection Node has already closed. The result is **random 502s**.
-> Fix: make the app's keep-alive timeout **longer than the balancer's**:
-> ```js
-> const server = app.listen(3000);
-> server.keepAliveTimeout = 65_000; // > ALB default of 60 s
-> server.headersTimeout = 66_000;   // must be a bit higher than keepAliveTimeout
-> ```
-> Also: in **HTTP/2 and HTTP/3**, `Connection` and `Keep-Alive` headers are **not allowed**. Those versions always reuse one connection by design → [[Evolution of HTTP]].
+And to turn it off:
 
-## Flashcards
-#flashcards/http/keep-alive
+```http
+Connection: close
+```
 
-Are HTTP/1.1 connections persistent by default?::Yes. They stay open until a side closes them or they time out.
+This closes the connection right after the response. It was the default behaviour in HTTP/1.0, and you can still force it in HTTP/1.1.
 
-What do timeout and max mean in the Keep-Alive header?::timeout: seconds an idle connection may stay open. max: number of requests allowed before it's closed.
+In practice the defaults are fine, and you'll rarely touch any of this. Express responses, for example, already carry `Connection: keep-alive` and `Keep-Alive: timeout=5`, which is Node's default 5-second idle timeout.
 
-What does Connection: close do?::Closes the TCP connection after this response (the HTTP/1.0 default).
+>[!Caution]
+>There's one classic production gotcha. If your Node app sits behind a load balancer (AWS ALB, nginx...) whose idle timeout is **longer** than Node's `keepAliveTimeout`, the balancer may try to reuse a connection that Node has already closed. The result is random `502` errors.
+>
+>The fix is to make your app's timeout longer than the balancer's:
+>```js
+>const server = app.listen(3000);
+>server.keepAliveTimeout = 65_000; // longer than the ALB default of 60 s
+>server.headersTimeout = 66_000;   // a bit higher than keepAliveTimeout
+>```
 
-Why are persistent connections faster?::They skip the TCP handshake and teardown for every request after the first.
-
----
-← [[Content Negotiation and Compression|09 Content Negotiation]] · [[00 Understanding HTTP - Index|Index]] · [[Large Requests and Responses|11 Large Requests and Responses]] →
+In HTTP/2 and HTTP/3, the `Connection` and `Keep-Alive` headers aren't allowed at all. Those versions always reuse a single connection by design. See [[Evolution of HTTP]].

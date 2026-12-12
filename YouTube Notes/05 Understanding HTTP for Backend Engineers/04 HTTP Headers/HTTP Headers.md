@@ -1,128 +1,82 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "9:09 Why do we need HTTP headers"
----
+Headers are **key-value pairs of metadata** that travel with every request and response: things like what format the body is in, who's asking, and how long something can be cached.
 
-# 04 · HTTP Headers
+# Why Do We Need Headers?
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=549">9:09 Why headers</a> · <a href="https://youtu.be/a3C1DMswClQ?t=682">11:22 Types of headers</a></small>
+Why not just put all of this information in the URL or the body?
 
-Headers are **key–value pairs of metadata** about a request or response. They sit *outside* the body so anyone handling the message can read them without "opening the package". They fall into four rough groups (request, general, representation, security). They make HTTP **extensible** and act as a **remote control** for the server.
+Think about shipping a parcel. The recipient's name, address, PIN code and phone number aren't put *inside* the box. They go on a label stuck on top, because everyone handling the parcel along the way needs that information, and they shouldn't have to open the box to find it.
 
-## Why have headers at all?
+![[Headers Parcel Analogy.excalidraw|700]]
 
-Why not stuff everything into the URL or the body? [9:20](https://youtu.be/a3C1DMswClQ?t=560)
+Headers are that label. The server, and anything in between like proxies, load balancers and caches, can read them quickly without parsing the body.
 
-**The parcel analogy:** when you ship a parcel, the recipient's name, address, PIN code and phone number go **on a label on top**, not inside the box. Everyone who handles the parcel along the way needs that information. If it were inside, they'd have to open the box every time. [9:50](https://youtu.be/a3C1DMswClQ?t=590)
+# Types of Headers
 
-![[Headers Parcel Analogy.excalidraw]]
+Headers roughly fall into four groups:
 
-Headers work the same way: **quick access to metadata about the message** for the server and anything in between (proxies, load balancers, caches).
+![[Header Categories.excalidraw|700]]
 
-## The four categories
+## Request Headers
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=682">11:22</a></small>
+Sent by the client. They tell the server about the client's environment, preferences and capabilities.
 
-![[Header Categories.excalidraw]]
+- `User-Agent`: what kind of client this is: a browser, Postman, another server, a mobile app.
+- `Authorization`: credentials, like a `Bearer` token, so the server knows who you are.
+- `Cookie`: cookies the browser has stored for this site.
+- `Accept`: what kind of content the client expects back: JSON, HTML, plain text.
 
-### 1. Request headers (client → server)
-Tell the server about the **client's environment, preferences and capabilities**.
+## General Headers
 
-| Header | Purpose |
-|---|---|
-| `User-Agent` | What kind of client this is: browser, Postman, another server, a mobile app |
-| `Authorization` | Credentials (e.g. a `Bearer` token) so the server can identify the user |
-| `Cookie` | Cookies the browser stored for this site |
-| `Accept` | What content the client expects back: JSON, text, HTML… |
+Used in both requests and responses. They describe the message itself.
 
-### 2. General headers (requests *and* responses)
-Metadata about the **message itself**. [12:08](https://youtu.be/a3C1DMswClQ?t=728)
+- `Date`: when the message was created.
+- `Cache-Control`: caching rules like `no-cache` or `max-age=60`. See [[HTTP Caching]].
+- `Connection`: whether to keep the connection open (`keep-alive`) or close it (`close`). See [[Persistent Connections and Keep-Alive]].
 
-| Header | Purpose |
-|---|---|
-| `Date` | When the message was created |
-| `Cache-Control` | Caching rules, e.g. `no-cache`, `max-age=…` → [[HTTP Caching]] |
-| `Connection` | `keep-alive` or `close` → [[Persistent Connections and Keep-Alive]] |
+## Representation Headers
 
-### 3. Representation headers (describe the body)
-How to **interpret the body**, whether it's in a request or a response. [12:22](https://youtu.be/a3C1DMswClQ?t=742)
+Describe the **body**, so the receiver knows how to read it.
 
-| Header | Purpose |
-|---|---|
-| `Content-Type` | Media type of the body: `application/json`, `text/html`… |
-| `Content-Length` | Size of the body in bytes |
-| `Content-Encoding` | Encoding/compression applied, e.g. `gzip`, `deflate` → [[Content Negotiation and Compression]] |
-| `ETag` | Unique identifier for this version of the resource, mostly used for caching |
+- `Content-Type`: the format, e.g. `application/json` or `text/html`.
+- `Content-Length`: the size of the body in bytes.
+- `Content-Encoding`: any compression applied, e.g. `gzip`. See [[Content Negotiation and Compression]].
+- `ETag`: an identifier for this exact version of the resource, mostly used for caching.
 
-### 4. Security headers
-Control browser behaviour to protect client and server. [13:13](https://youtu.be/a3C1DMswClQ?t=793)
+![[representation-and-security-headers.jpg|700]]
 
-| Header | Protects against |
-|---|---|
-| `Strict-Transport-Security` (HSTS) | Forces HTTPS only, preventing **protocol downgrade** attacks |
-| `Content-Security-Policy` (CSP) | Restricts where scripts, CSS and images can load from, mitigating **XSS** |
-| `X-Frame-Options` | Stops the page being embedded in an `<iframe>`, preventing **clickjacking** |
-| `X-Content-Type-Options` | Stops the browser guessing (sniffing) the MIME type, preventing **MIME-sniffing** attacks |
-| `Set-Cookie` with `HttpOnly` / `Secure` | `HttpOnly`: JavaScript can't read the cookie. `Secure`: it's only sent over HTTPS |
+## Security Headers
 
-![[representation-and-security-headers.jpg|600]]
-<small>The board from the video (<a href="https://youtu.be/a3C1DMswClQ?t=800">13:20</a>)</small>
+Tell the browser how to behave in order to protect the user and the server.
 
-## Two big ideas
+- `Strict-Transport-Security` (HSTS): forces HTTPS from now on, which prevents protocol downgrade attacks.
+- `Content-Security-Policy` (CSP): restricts where scripts, styles and images may load from, which helps against cross-site scripting (XSS).
+- `X-Frame-Options`: stops your page from being embedded in an `<iframe>` on another site, which prevents clickjacking.
+- `X-Content-Type-Options: nosniff`: stops the browser from guessing a file's type, which prevents MIME-sniffing attacks.
+- `Set-Cookie` with `HttpOnly` and `Secure`: `HttpOnly` hides the cookie from JavaScript, and `Secure` only sends it over HTTPS.
 
-### Extensibility
+>[!tip]
+>A sensible set of security headers for an API looks something like this. If you use Express, the `helmet` middleware sets most of them for you.
+>```http
+>Strict-Transport-Security: max-age=31536000; includeSubDomains
+>Content-Security-Policy: default-src 'self'
+>X-Content-Type-Options: nosniff
+>X-Frame-Options: DENY
+>```
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=848">14:08</a></small>
-You can **add or customise headers without changing the protocol**, and the whole interaction can change based on them.
-- New security features arrive as new headers (e.g. HSTS).
-- Apps can define **custom headers** (e.g. `X-Request-ID`, `X-Custom-Header`).
-- `Accept`, `Accept-Language` and `Accept-Encoding` let servers serve different versions of the same content.
+These four groups are a mental model rather than strict rules. `Cache-Control`, for example, shows up in both requests and responses.
 
-### Remote control
+# Extensibility
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=904">15:04</a></small>
-Client headers act like a **remote control for the server**. They send instructions and preferences that change how the server responds:
-- **Content negotiation:** `Accept: text/html` gets HTML, `Accept: application/json` gets JSON.
-- **Caching and expiry:** `Cache-Control` and `Expires` control how long something is cached.
-- **Authentication:** `Authorization` influences access-control decisions.
+You can add new headers, or your own custom ones, **without changing the protocol** itself. That's how new features like HSTS were added over the years, and why apps can send things like `X-Request-ID` to trace a request across services.
 
-> [!tip] A sensible set of security headers on an API response
-> ```http
-> Strict-Transport-Security: max-age=31536000; includeSubDomains
-> Content-Security-Policy: default-src 'self'
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: DENY
-> Set-Cookie: sessionId=abc123; Path=/; Secure; HttpOnly; SameSite=Lax
-> ```
-> In Express, the `helmet` middleware sets most of these for you.
+The same idea lets one URL serve different versions of the same content. The client says what it prefers with `Accept`, `Accept-Language` and `Accept-Encoding`, and the server adapts.
 
-### Good to know
+Header names are case-insensitive, so `content-type` and `Content-Type` are the same header. HTTP/2 and 3 always send them in lowercase.
 
-<small>Extra context, not from the video.</small>
+# Remote Control
 
-- Header **names are case-insensitive** (`content-type` = `Content-Type`). HTTP/2 and 3 send them lowercase.
-- The `X-` prefix for custom headers is an old convention that has been officially discouraged (RFC 6648), but you'll still see it everywhere.
-- The four categories are a mental model, not strict spec categories: `Cache-Control`, for instance, appears in both requests and responses.
+Headers act like a remote control for the server. The client uses them to steer how the server processes the request and what comes back:
 
-## Flashcards
-#flashcards/http/headers
-
-Why are headers kept separate from the body?::So the server and anything in between can read the metadata without parsing the body, like the address label on a parcel.
-
-Which header category describes the body? Give three examples.::Representation headers: `Content-Type`, `Content-Length`, `Content-Encoding` (also `ETag`).
-
-Name four request headers from the video.::`User-Agent`, `Authorization`, `Cookie`, `Accept`.
-
-What does HSTS protect against?::Protocol downgrade attacks. It forces HTTPS.
-
-What does X-Frame-Options protect against?::Clickjacking, by blocking the page from being embedded in iframes.
-
-What does CSP mitigate?::Cross-site scripting (XSS), by restricting where scripts, styles and images can load from.
-
-What do HttpOnly and Secure do on a cookie?::HttpOnly hides it from JavaScript. Secure sends it only over HTTPS.
-
-What does "headers as a remote control" mean?::Client headers like Accept, Cache-Control and Authorization steer how the server processes and formats its response.
-
----
-← [[HTTP Messages|03 HTTP Messages]] · [[00 Understanding HTTP - Index|Index]] · [[HTTP Methods and Idempotency|05 HTTP Methods]] →
+- `Accept: application/json` gets you JSON, while `Accept: text/html` gets you HTML.
+- `Cache-Control` decides how long a response can be cached.
+- `Authorization` decides whether you're allowed to access the resource at all.

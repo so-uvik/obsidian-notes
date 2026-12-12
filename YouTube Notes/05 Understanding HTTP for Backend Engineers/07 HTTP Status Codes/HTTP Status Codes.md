@@ -1,80 +1,71 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "38:51 Response status codes"
----
+Every response starts with a **status code**: a 3-digit number that summarises what happened to the request.
 
-# 07 · HTTP Status Codes
+# Why Status Codes Exist
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2331">38:51 Status codes</a> · <a href="https://youtu.be/a3C1DMswClQ?t=3140">52:20 Demo</a></small>
+Without status codes, the client would have to guess what happened by inspecting the body. "If it worked I'd expect this structure, and if it crashed maybe I get `null`..." That's fragile and inconsistent.
 
-A status code is a **standardised 3-digit summary** of what happened, so the client can react without parsing the body. The first digit gives the family: **1xx** informational, **2xx** success, **3xx** redirection, **4xx** client error, **5xx** server error. About 20 codes cover 95% of real work.
+A status code gives a quick, standard answer that the client can act on directly:
 
-## Why status codes exist
+- `401` from any request → log the user out and ask them to sign in again.
+- `400` after submitting a form → show the user what's wrong and let them fix it.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2331">38:51</a></small>
+Status codes are also **standard** across every language and framework. Whether the server is written in Go, Python, Rust or Node, `200` means success and `201` means something was created, so clients behave the same way everywhere.
 
-- **Quick, standard outcome.** Without them, clients would have to **guess** from the body ("if it worked I'd expect this structure, if it crashed maybe `null`…"), which is inconsistent and inefficient.
-- **Actionable errors.** The client can branch on the code. [39:46](https://youtu.be/a3C1DMswClQ?t=2386)
-  - `401` → log the user out and ask them to sign in again.
-  - `400` from a form submission → ask the user to fix the form and resubmit.
-- **Standardisation.** Python, Go, Rust, JavaScript, Ruby: every server follows the same rules. Success returns `200`, creating something returns `201`. [40:20](https://youtu.be/a3C1DMswClQ?t=2420)
+# The Five Families
 
-![[Status Code Families.excalidraw]]
+The first digit tells you the category:
 
-## The codes you'll actually use
+![[Status Code Families.excalidraw|700]]
 
-### 1xx: Informational (rare day to day)
+## 1xx: Informational
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2497">41:37</a></small>
-| Code | Meaning | When |
-|---|---|---|
-| `100 Continue` | Headers received, go ahead and send the body | Large uploads: the client sends headers first, and the server OKs before the body is sent |
-| `101 Switching Protocols` | Switching protocols as the client asked | Upgrading HTTP → **WebSocket** |
+Rare in day-to-day backend work.
 
-### 2xx: Success
+- `100 Continue`: used for large uploads. The client sends just the headers first, and the server replies "go ahead" before the client sends the (big) body.
+- `101 Switching Protocols`: the server agrees to switch protocols, typically when upgrading an HTTP connection to a **WebSocket**.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2545">42:25</a></small>
-| Code | Meaning | When |
-|---|---|---|
-| `200 OK` | Success, here's the resource / result | Successful `GET`, most operations |
-| `201 Created` | A **new resource** was created | `POST`, new form submissions |
-| `204 No Content` | Success, **nothing to return** | CORS preflight responses, often `DELETE` |
+## 2xx: Success
 
-### 3xx: Redirection
+- `200 OK`: the request worked. This is the default for successful `GET`s and most other operations.
+- `201 Created`: a new resource was created, typically after a `POST`.
+- `204 No Content`: it worked, but there's nothing to send back. CORS preflights return this, and so do many `DELETE`s.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2610">43:30</a></small>
-| Code | Meaning | When |
-|---|---|---|
-| `301 Moved Permanently` | The resource has a **new URL for good**. Use it from now on | Renamed `/user` → `/person`. Keep old clients working by redirecting |
-| `302 Found` | **Temporary** redirect. Keep using the original URL later | Send a route somewhere else during a few-hour campaign, then revert |
-| `304 Not Modified` | Unchanged since you last fetched it, so **use your cached copy** | Conditional `GET` with ETags → [[HTTP Caching]] |
+## 3xx: Redirection
 
-### 4xx: Client errors (you'll write these the most)
+- `301 Moved Permanently`: the resource has a new URL for good, so use the new one from now on. Say you rename the route `/user` to `/person`; old clients can still be redirected to the new one.
+- `302 Found`: a **temporary** redirect. Keep using the original URL in future. Useful for things like sending a route somewhere else during a short campaign.
+- `304 Not Modified`: nothing changed since you last fetched it, so use your cached copy. See [[HTTP Caching]].
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2760">46:00</a></small>
-| Code | Meaning | Example from the video |
-|---|---|---|
-| `400 Bad Request` | Invalid or illogical data | Expected a number, got an array. Expected an email, got a phone number |
-| `401 Unauthorized` | **Not authenticated**: credentials missing, invalid or expired | JWT expired or not sent |
-| `403 Forbidden` | Authenticated, but **not permitted** | User A tries to delete user B's resource |
-| `404 Not Found` | The resource doesn't exist (wrong URL or deleted) | |
-| `405 Method Not Allowed` | The route doesn't accept this method | `PUT` on a route that only accepts `GET`/`POST`, often a frontend typo (PATCH vs PUT) |
-| `409 Conflict` | Conflicts with the current state | Folder names must be unique, and that name already exists |
-| `429 Too Many Requests` | **Rate limit** exceeded | Limit of 60 requests per second per client, exceeded |
+## 4xx: Client Errors
 
-### 5xx: Server errors
+The client did something wrong. These are the ones you'll write the most.
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=2985">49:45</a></small>
-| Code | Meaning | Notes |
-|---|---|---|
-| `500 Internal Server Error` | Something unexpected broke (an unhandled exception) | Return this instead of hanging or sending an empty response |
-| `501 Not Implemented` | The server doesn't support this method or feature (yet) | |
-| `502 Bad Gateway` | A proxy (nginx, load balancer) got an **invalid response** from the upstream server | Usually produced by proxies, not your code |
-| `503 Service Unavailable` | Temporarily can't handle it (overload, maintenance) | "Try again later" |
-| `504 Gateway Timeout` | A proxy got **no response in time** from the upstream server | e.g. nginx waiting on your crashed or slow app |
+- `400 Bad Request`: the data is invalid. For example, the server expected a number and got an array, or expected an email and got a phone number.
+- `401 Unauthorized`: the client isn't **authenticated**. The token is missing, invalid or expired.
+- `403 Forbidden`: the client *is* authenticated but isn't **allowed** to do this, e.g. user A trying to delete user B's resource.
+- `404 Not Found`: the resource doesn't exist. The URL is wrong, or the resource was deleted.
+- `405 Method Not Allowed`: the route exists, but not for this method, e.g. sending a `PUT` to a route that only accepts `GET` and `POST`. Often it's just a typo on the frontend (PATCH vs PUT).
+- `409 Conflict`: the request clashes with the current state, e.g. creating a folder with a name that already exists when names must be unique.
+- `429 Too Many Requests`: the client hit a **rate limit**, e.g. more than 60 requests per second.
 
-## Which code should my API return?
+`401` is a confusing name. It really means *unauthenticated* ("I don't know who you are"). `403` is the actual "unauthorised" ("I know who you are, and you can't do this").
+
+## 5xx: Server Errors
+
+Something went wrong on the server's side.
+
+- `500 Internal Server Error`: something unexpected broke, like an unhandled exception. Return this instead of letting the request hang or sending an empty response.
+- `501 Not Implemented`: the server doesn't support this method or feature.
+- `502 Bad Gateway`: a proxy or load balancer (like nginx) got an **invalid** response from the server behind it.
+- `503 Service Unavailable`: the server is overloaded or down for maintenance. Try again later.
+- `504 Gateway Timeout`: a proxy or load balancer got **no response in time** from the server behind it.
+
+>[!Caution]
+>A `500` response should just say something like "Internal Server Error". Never send stack traces or error details to the client; they leak information about your system.
+
+# Which Code Should My API Return?
+
+A rough decision path for a typical API request:
 
 ```mermaid
 flowchart TD
@@ -97,43 +88,9 @@ flowchart TD
     X -- "created" --> S201["201 Created"]
     X -- "done, nothing to return" --> S204["204 No Content"]
 ```
-<small>My summary of the guidance in the video; the order of checks is a common convention.</small>
 
-## Demo
-
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3140">52:20</a></small>
-
-- A small frontend fires one request per status code against a mock server.
-- Every request is preceded by an **`OPTIONS` preflight**, because frontend and API are cross-origin → [[CORS and the OPTIONS Method]].
-- Response bodies mirror the code, e.g. `{"message": "Request was successful", "statusCode": 200}`, `"Resource already exists"` for 409, `"Service unavailable, please try again later"` for 503.
-- The 500 response just says **"Internal Server Error"**, with **no details, for security reasons**. Never leak stack traces to clients.
-
-> [!tip] Codes worth adding to your toolkit
-> - **`307` / `308`** are the "strict" versions of 302/301: they guarantee the **method and body are kept** (a POST stays a POST). With 301/302, clients may switch a POST to a GET.
-> - **`401` is misnamed:** it really means *unauthenticated*. `403` is the true "unauthorised".
-> - **`422 Unprocessable Content`** is a popular alternative to `400` for validation errors (the JSON parsed fine but the values are invalid).
-> - Pair **`429`** and **`503`** with a `Retry-After` header so well-behaved clients know when to come back.
-
-## Flashcards
-#flashcards/http/status-codes
-
-What do the five status code families mean?::1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error.
-
-401 vs 403?::401: not authenticated (missing/invalid/expired credentials). 403: authenticated but not permitted.
-
-301 vs 302?::301: moved permanently, use the new URL from now on. 302: temporary, keep using the original.
-
-When do you return 201 vs 204?::201 when a new resource was created (POST). 204 for success with no body (DELETE, preflight).
-
-502 vs 504?::Both come from a proxy/load balancer. 502: the upstream sent an invalid response. 504: the upstream didn't respond in time.
-
-What status for a duplicate folder name?::409 Conflict.
-
-What status when a client exceeds a rate limit?::429 Too Many Requests.
-
-What does 101 Switching Protocols typically do?::Upgrades the connection, e.g. HTTP to WebSocket.
-
-What does 405 mean?::The route exists but doesn't accept this HTTP method.
-
----
-← [[CORS and the OPTIONS Method|06 CORS]] · [[00 Understanding HTTP - Index|Index]] · [[HTTP Caching|08 HTTP Caching]] →
+>[!tip]
+>A few more codes worth knowing:
+>- `307` and `308` are the strict versions of `302` and `301`. They guarantee the method and body are kept, so a POST stays a POST after the redirect.
+>- `422 Unprocessable Content` is a popular alternative to `400` for validation errors.
+>- Send a `Retry-After` header with `429` and `503`, so clients know when to try again.

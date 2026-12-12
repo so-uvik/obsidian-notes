@@ -1,21 +1,17 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "7:29 HTTP messages"
----
+Everything in HTTP is a message. The client sends a **request message**, and the server answers with a **response message**. Both follow the same shape:
 
-# 03 · HTTP Messages
+1. A first line
+2. Headers
+3. A blank line
+4. An optional body
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=449">7:29 HTTP messages</a></small>
+Here's an example of each. They're intentionally a bit busy so that every part shows up:
 
-There are two kinds of message. A **request** is sent by the client and a **response** is sent back by the server. Both have the same shape: a **first line**, **headers**, a **blank line**, then an optional **body**.
+![[http-request-response-message.jpg|700]]
 
-![[http-request-response-message.jpg]]
-<small>The example messages from the video (<a href="https://youtu.be/a3C1DMswClQ?t=465">7:45</a>). They're intentionally complex so every component shows up.</small>
+![[Anatomy of an HTTP Message.excalidraw|700]]
 
-![[Anatomy of an HTTP Message.excalidraw]]
-
-## Request message
+# Request Message
 
 ```http
 PUT /api/users/12345 HTTP/1.1
@@ -27,7 +23,6 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Accept: application/json
 Accept-Encoding: gzip, deflate, br
 Connection: keep-alive
-Referer: https://example.com/dashboard
 Cookie: sessionId=abc123xyz456; lang=en-US
 
 {
@@ -38,28 +33,26 @@ Cookie: sessionId=abc123xyz456; lang=en-US
 }
 ```
 
-| Part | In the example | Meaning |
-|---|---|---|
-| **Method** | `PUT` | The intent of the request → [[HTTP Methods and Idempotency]] |
-| **Resource URL** | `/api/users/12345` | What we're requesting from the server |
-| **HTTP version** | `HTTP/1.1` | Version in use (1.1 was the most common at the time of the video) |
-| **Host** | `example.com` | The domain being called |
-| **Headers** | `Content-Type`, `Authorization`, … | Key–value metadata → [[HTTP Headers]] |
-| **Blank line** | *(empty)* | Signals "headers are over, body starts" |
-| **Body** | the JSON | Data the client sends to the server |
+The first line has three parts:
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=480">8:00</a></small>
+- `PUT`: the **method**, which says what we want to do. See [[HTTP Methods and Idempotency]].
+- `/api/users/12345`: the **resource** we're asking about.
+- `HTTP/1.1`: the **version** of HTTP being used.
 
-## Response message
+After that come the **headers**, one `key: value` per line. `Host` tells the server which domain we're calling. It's mandatory in HTTP/1.1, because one server often hosts many domains. The rest describe the request: what's in the body, who's asking, what we accept back. See [[HTTP Headers]].
+
+Then there's a **blank line**. That's how the server knows the headers are over. Everything after it is the **body**, the actual data we're sending, in this case the updated user.
+
+`GET` requests usually don't have a body, since they only fetch data.
+
+# Response Message
 
 ```http
 HTTP/1.1 200 OK
 Date: Fri, 20 Sep 2024 12:00:00 GMT
 Content-Type: application/json
 Content-Length: 85
-Server: Apache/2.4.41 (Ubuntu)
 Cache-Control: no-store
-X-Request-ID: abcdef123456
 Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 Set-Cookie: sessionId=abc123xyz456; Path=/; Secure; HttpOnly
 Vary: Accept-Encoding
@@ -72,31 +65,11 @@ Connection: keep-alive
 }
 ```
 
-- **Status line:** HTTP version + **status code** + reason phrase (`200 OK`) → [[HTTP Status Codes]]
-- **Response headers**, then a **blank line**, then the **response body**. [8:32](https://youtu.be/a3C1DMswClQ?t=512)
+The response has the same structure. The only difference is the first line, called the **status line**. It holds the HTTP version, a **status code** (`200`) and a short reason phrase (`OK`). See [[HTTP Status Codes]].
 
-> [!tip] See real messages yourself
-> `curl -v https://example.com` prints the raw exchange: lines starting with `>` are the request, lines starting with `<` are the response. Browser DevTools → Network tab → a request → "Headers" (toggle *Raw*) shows the same thing.
+After that come the response headers, a blank line, and the response body.
 
-### Details worth knowing
+>[!tip]
+>You can see real messages yourself. `curl -v https://example.com` prints the request (lines starting with `>`) and the response (lines starting with `<`). In the browser, open DevTools → Network → click a request → Headers, and toggle "Raw".
 
-<small>Extra context, not from the video.</small>
-
-- The line breaks in HTTP/1.x are technically `CRLF` (`\r\n`), and the "blank line" is an empty `CRLF`.
-- `Host` is **mandatory** in HTTP/1.1 requests. It lets one server/IP host many domains.
-- `GET` requests normally have **no body**.
-- In HTTP/2 and 3 the same information travels as binary frames. Tools still *display* it in this text form.
-
-## Flashcards
-#flashcards/http/messages
-
-What separates the headers from the body?::A blank line.
-
-What three things are on the first line of a request?::Method, resource path and HTTP version, e.g. `PUT /api/users/12345 HTTP/1.1`.
-
-What three things are on the first line of a response?::HTTP version, status code and reason phrase, e.g. `HTTP/1.1 200 OK`.
-
-Which request header is mandatory in HTTP/1.1?::`Host`.
-
----
-← [[Evolution of HTTP|02 Evolution of HTTP]] · [[00 Understanding HTTP - Index|Index]] · [[HTTP Headers|04 HTTP Headers]] →
+HTTP/2 and HTTP/3 send this same information as binary frames rather than text. Tools still *display* it in the text form above, so this is the format you'll always be reading.

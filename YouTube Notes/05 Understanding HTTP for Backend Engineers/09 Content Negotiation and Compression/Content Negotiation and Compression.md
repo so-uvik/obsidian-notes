@@ -1,84 +1,58 @@
----
-tags: [http, backend, youtube-notes]
-source: https://www.youtube.com/watch?v=a3C1DMswClQ
-chapter: "1:02:29 HTTP content negotiation"
----
+The same resource can often be sent in more than one way: as JSON or XML, in English or Spanish, compressed or not. **Content negotiation** is how the client and server agree on which version to use.
 
-# 09 · Content Negotiation and Compression
+# Content Negotiation
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3749">1:02:29 Content negotiation</a> · <a href="https://youtu.be/a3C1DMswClQ?t=4013">1:06:53 Compression</a></small>
+The client says what it prefers using request headers. The server picks the best match it has, and if it can't match the request, it falls back to a default.
 
-**Content negotiation** is how client and server agree on the best format for the data. The client states preferences in `Accept` (media type), `Accept-Language` (language) and `Accept-Encoding` (compression). The server picks the best match it has, or falls back to a default. **Compression** is the encoding part: in the demo, gzip cut a **26.1 MB** JSON response down to **3.8 MB**.
+![[Content Negotiation Flow.excalidraw|700]]
 
-## Content negotiation
+There are three kinds:
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3749">1:02:29</a></small>
+- `Media type`: the client sends `Accept` (e.g. `application/json`, `application/xml`), and the server replies with the matching `Content-Type`.
+- `Language`: the client sends `Accept-Language` (e.g. `en`, `es`), and the server replies in that language.
+- `Encoding`: the client sends `Accept-Encoding` (e.g. `gzip, deflate, br`), and the server compresses the body and says how in `Content-Encoding`.
 
-> A mechanism by which client and server **agree on the best format** to exchange data. The client says what it prefers. The server responds in a compatible format, or a **fallback** if it can't match.
+## An example
 
-![[Content Negotiation Flow.excalidraw]]
+By default the client sends `Accept: application/json` and `Accept-Language: en`, so the server responds with JSON in English: `{"message": "Hello, world!"}`.
 
-| Type | Request header | Example | Server answers with |
-|---|---|---|---|
-| **Media type** | `Accept` | `application/json`, `application/xml` | `Content-Type` |
-| **Language** | `Accept-Language` | `en`, `es` | the content in that language |
-| **Encoding** | `Accept-Encoding` | `gzip, deflate, br, zstd` | `Content-Encoding` |
+![[burp-content-negotiation-json-english.jpg|700]]
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3800">1:03:20</a></small>
+Change only `Accept-Language` to `es` and the same endpoint replies in Spanish. Then change `Accept` to `application/xml` too, and the response comes back as XML (`Content-Type: application/xml`):
 
-### Demo
+```xml
+<response>
+  <message>Hola, mundo!</message>
+  <description>Esta es una demostración de negociación de contenido.</description>
+</response>
+```
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3860">1:04:20</a></small>
+![[burp-content-negotiation-xml-spanish.jpg|700]]
 
-1. **Default:** `Accept: application/json` + `Accept-Language: en` → `{"message": "Hello, world!", ...}`
+Two details from those requests are worth understanding:
 
-![[burp-content-negotiation-json-english.jpg]]
+- `Accept-Language: en-GB,en;q=0.9`: the `q` value is a preference weight between 0 and 1. This one means "British English first, but any English is fine as a fallback (0.9)".
+- `Vary: Accept-Encoding` in the response tells caches that this response **depends on** the request's `Accept-Encoding`, so they should store a separate copy for each encoding.
 
-2. **Switch language to Spanish:** only `Accept-Language` changes, to `es`. The server replies in Spanish. [1:05:20](https://youtu.be/a3C1DMswClQ?t=3920)
-3. **Switch format to XML:** `Accept: application/xml` + `Accept-Language: es` → `Content-Type: application/xml` with `<message>Hola, mundo!</message>`. [1:06:00](https://youtu.be/a3C1DMswClQ?t=3960)
+If the server can't produce anything the client accepts, the formal answer is `406 Not Acceptable`. In practice, most APIs just fall back to JSON.
 
-![[burp-content-negotiation-xml-spanish.jpg]]
+# Compression
 
-### Details in the screenshots
+Compression is the encoding part of content negotiation. Large responses can be squeezed down a lot before they're sent.
 
-- `Accept-Language: en-GB,en;q=0.9`. The **`q` value** is a preference weight from 0 to 1: British English first, any English as a 0.9 fallback.
-- `Vary: Accept-Encoding` in the response tells caches "this response **depends on** the request's Accept-Encoding, so store separate copies per encoding."
+1. The browser advertises what it can decompress: `Accept-Encoding: gzip, deflate, br, zstd`.
+2. The server compresses the body (say with gzip) and labels it: `Content-Encoding: gzip`.
+3. The browser decompresses it automatically. Your JavaScript sees the same JSON as if nothing happened.
 
-## Compression
+Here's a real example: a large JSON response with 11,000 entries, fetched twice. The first time it's compressed with gzip, and the second time compression is turned off on the server:
 
-<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=4013">1:06:53</a></small>
+![[devtools-gzip-vs-uncompressed-size.jpg|700]]
 
-**Demo:** the server returns a huge JSON file with **11,000 entries**.
-- The browser sends `Accept-Encoding: gzip, deflate, br, zstd`.
-- The server compresses with gzip and labels it `Content-Encoding: gzip`, so **3.8 MB** goes over the wire (the raw body in Burp looks like gibberish because it's compressed).
-- Compression is then **disabled on the server**. The same file is **26.1 MB**. [1:07:50](https://youtu.be/a3C1DMswClQ?t=4070)
-- The browser **decompresses automatically**. Your JavaScript sees the same JSON either way.
+**3.8 MB with gzip vs 26.1 MB without**, about 85% smaller. Imagine every user of your app downloading the 26 MB version.
 
-![[devtools-gzip-vs-uncompressed-size.jpg|560]]
-<small>Same resource twice: 3.8 MB with gzip vs 26.1 MB without (<a href="https://youtu.be/a3C1DMswClQ?t=4091">1:08:11</a>)</small>
+![[Compression Savings.excalidraw|700]]
 
-![[Compression Savings.excalidraw]]
-
-Imagine **every client** downloading the 26 MB version. It wastes a lot of bandwidth. Compress large responses, and let the browser decompress them.
-
-> [!tip] Compression in practice
-> - **Brotli (`br`)** usually compresses text better than gzip. **zstd** is newer and fast. gzip remains the universal fallback.
-> - **Don't compress already-compressed formats** (JPEG, PNG, MP4, ZIP). You burn CPU for almost no gain.
-> - Compression costs CPU, so it's often done at the **reverse proxy or CDN** (e.g. nginx `gzip on;`) rather than in the app. In Express, the `compression` middleware does it.
-> - If a server can't satisfy `Accept` at all, the formal answer is **`406 Not Acceptable`**, though most APIs just fall back to JSON.
-
-## Flashcards
-#flashcards/http/negotiation
-
-Name the three kinds of content negotiation and their request headers.::Media type (`Accept`), language (`Accept-Language`), encoding (`Accept-Encoding`).
-
-How does the server say which compression it used?::With the `Content-Encoding` response header, e.g. `Content-Encoding: gzip`.
-
-What does q=0.9 mean in Accept-Language?::A relative preference weight from 0 to 1. Higher is preferred.
-
-What does Vary: Accept-Encoding tell caches?::The response depends on the request's Accept-Encoding, so they should store separate copies per encoding.
-
-What was the size difference in the compression demo?::About 3.8 MB with gzip vs 26.1 MB without, roughly 85% smaller.
-
----
-← [[HTTP Caching|08 HTTP Caching]] · [[00 Understanding HTTP - Index|Index]] · [[Persistent Connections and Keep-Alive|10 Keep-Alive]] →
+>[!tip]
+>- **Brotli** (`br`) usually compresses text better than gzip. **zstd** is newer and fast. gzip is the safe fallback that everything supports.
+>- Don't bother compressing files that are already compressed, like JPEG, PNG, MP4 or ZIP. You burn CPU for almost no gain.
+>- Compression costs CPU, so it's often done at the reverse proxy or CDN (e.g. `gzip on;` in nginx) instead of in your app. In Express, the `compression` middleware does it.
