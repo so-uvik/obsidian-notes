@@ -1,95 +1,71 @@
 ---
 tags: [http, backend, youtube-notes]
-cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 chapter: "1:02:29 HTTP content negotiation"
 ---
 
 # 09 · Content Negotiation and Compression
 
-<div class="note-meta">Video section 1:02:29 – 1:08:51</div>
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3749">1:02:29 Content negotiation</a> · <a href="https://youtu.be/a3C1DMswClQ?t=4013">1:06:53 Compression</a></small>
 
-## Content negotiation [1:02:29](https://youtu.be/a3C1DMswClQ?t=3749)
+**Content negotiation** is how client and server agree on the best format for the data. The client states preferences in `Accept` (media type), `Accept-Language` (language) and `Accept-Encoding` (compression). The server picks the best match it has, or falls back to a default. **Compression** is the encoding part: in the demo, gzip cut a **26.1 MB** JSON response down to **3.8 MB**.
 
-> [!cornell]
-> > [!cue]
-> > What is content negotiation?
-> >
-> > The three kinds, and their headers?
-> >
-> > What if the server can't match?
->
-> > [!notes]
-> > - Client and server **agree on the best format** for the data. The client states preferences, and the server responds in a compatible format.
-> > - **Media type**: `Accept` (JSON, XML…). **Language**: `Accept-Language` (en, es…). **Encoding**: `Accept-Encoding` (gzip, deflate, br…). [1:03:20](https://youtu.be/a3C1DMswClQ?t=3800)
-> > - It falls back to a **default** format.
+## Content negotiation
+
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3749">1:02:29</a></small>
+
+> A mechanism by which client and server **agree on the best format** to exchange data. The client says what it prefers. The server responds in a compatible format, or a **fallback** if it can't match.
 
 ![[Content Negotiation Flow.excalidraw]]
 
-## Demo [1:04:20](https://youtu.be/a3C1DMswClQ?t=3860)
+| Type | Request header | Example | Server answers with |
+|---|---|---|---|
+| **Media type** | `Accept` | `application/json`, `application/xml` | `Content-Type` |
+| **Language** | `Accept-Language` | `en`, `es` | the content in that language |
+| **Encoding** | `Accept-Encoding` | `gzip, deflate, br, zstd` | `Content-Encoding` |
 
-> [!cornell]
-> > [!cue]
-> > Default response?
-> >
-> > Changing only the language?
-> >
-> > Asking for XML?
->
-> > [!notes]
-> > - `Accept: application/json` + `Accept-Language: en` → `{"message": "Hello, world!"}`.
-> > - `Accept-Language: es` → the same JSON in Spanish. [1:05:20](https://youtu.be/a3C1DMswClQ?t=3920)
-> > - `Accept: application/xml` → `Content-Type: application/xml`, with `<message>Hola, mundo!</message>`. [1:06:00](https://youtu.be/a3C1DMswClQ?t=3960)
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3800">1:03:20</a></small>
+
+### Demo
+
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3860">1:04:20</a></small>
+
+1. **Default:** `Accept: application/json` + `Accept-Language: en` → `{"message": "Hello, world!", ...}`
 
 ![[burp-content-negotiation-json-english.jpg]]
-<div class="fig-caption">The default: JSON in English, <a href="https://youtu.be/a3C1DMswClQ?t=3885">1:04:45</a></div>
+
+2. **Switch language to Spanish:** only `Accept-Language` changes, to `es`. The server replies in Spanish. [1:05:20](https://youtu.be/a3C1DMswClQ?t=3920)
+3. **Switch format to XML:** `Accept: application/xml` + `Accept-Language: es` → `Content-Type: application/xml` with `<message>Hola, mundo!</message>`. [1:06:00](https://youtu.be/a3C1DMswClQ?t=3960)
 
 ![[burp-content-negotiation-xml-spanish.jpg]]
-<div class="fig-caption">Asking for XML in Spanish, <a href="https://youtu.be/a3C1DMswClQ?t=3986">1:06:26</a></div>
 
-## Details hidden in the screenshots
+### Details in the screenshots
 
-> [!cornell]
-> > [!cue]
-> > What does q=0.9 mean?
-> >
-> > What does Vary: Accept-Encoding tell caches?
->
-> > [!notes]
-> > - In `Accept-Language: en-GB,en;q=0.9`, the **q value** is a preference weight from 0 to 1: British English first, any English as a 0.9 fallback.
-> > - The response **depends on** that request header, so caches must store a separate copy per encoding.
+- `Accept-Language: en-GB,en;q=0.9`. The **`q` value** is a preference weight from 0 to 1: British English first, any English as a 0.9 fallback.
+- `Vary: Accept-Encoding` in the response tells caches "this response **depends on** the request's Accept-Encoding, so store separate copies per encoding."
 
-## Compression [1:06:53](https://youtu.be/a3C1DMswClQ?t=4013)
+## Compression
 
-> [!cornell]
-> > [!cue]
-> > How does the client offer compression?
-> >
-> > How does the server say what it used?
-> >
-> > The demo's numbers?
-> >
-> > Who decompresses?
->
-> > [!notes]
-> > - `Accept-Encoding: gzip, deflate, br, zstd`.
-> > - `Content-Encoding: gzip`.
-> > - An 11,000-entry JSON file: **3.8 MB with gzip vs 26.1 MB without**, about 85% smaller. [1:07:50](https://youtu.be/a3C1DMswClQ?t=4070)
-> > - The **browser**, automatically. Your JS sees the same JSON. Imagine every client downloading the 26 MB version: a lot of wasted bandwidth.
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=4013">1:06:53</a></small>
+
+**Demo:** the server returns a huge JSON file with **11,000 entries**.
+- The browser sends `Accept-Encoding: gzip, deflate, br, zstd`.
+- The server compresses with gzip and labels it `Content-Encoding: gzip`, so **3.8 MB** goes over the wire (the raw body in Burp looks like gibberish because it's compressed).
+- Compression is then **disabled on the server**. The same file is **26.1 MB**. [1:07:50](https://youtu.be/a3C1DMswClQ?t=4070)
+- The browser **decompresses automatically**. Your JavaScript sees the same JSON either way.
 
 ![[devtools-gzip-vs-uncompressed-size.jpg|560]]
-<div class="fig-caption">The same resource twice: 3.8 MB with gzip, 26.1 MB without, <a href="https://youtu.be/a3C1DMswClQ?t=4091">1:08:11</a></div>
+<small>Same resource twice: 3.8 MB with gzip vs 26.1 MB without (<a href="https://youtu.be/a3C1DMswClQ?t=4091">1:08:11</a>)</small>
 
 ![[Compression Savings.excalidraw]]
 
-> [!extra]- Beyond the video
-> - **Brotli (`br`)** usually beats gzip on text. **zstd** is newer and fast. gzip is the universal fallback.
-> - Don't compress already-compressed formats (JPEG, PNG, MP4, ZIP).
-> - Compression costs CPU, so it's often done at the reverse proxy or CDN (nginx `gzip on;`). In Express, use the `compression` middleware.
-> - The formal reply when nothing in `Accept` can be served is `406 Not Acceptable`, though most APIs just fall back to JSON.
+Imagine **every client** downloading the 26 MB version. It wastes a lot of bandwidth. Compress large responses, and let the browser decompress them.
 
-> [!summary] Summary
-> The client states preferences with Accept, Accept-Language and Accept-Encoding, and the server picks the best representation or falls back to a default. Compression is the encoding part: the server announces it with Content-Encoding and the browser decompresses it. In the demo, gzip cut 26.1 MB to 3.8 MB.
+> [!tip] Compression in practice
+> - **Brotli (`br`)** usually compresses text better than gzip. **zstd** is newer and fast. gzip remains the universal fallback.
+> - **Don't compress already-compressed formats** (JPEG, PNG, MP4, ZIP). You burn CPU for almost no gain.
+> - Compression costs CPU, so it's often done at the **reverse proxy or CDN** (e.g. nginx `gzip on;`) rather than in the app. In Express, the `compression` middleware does it.
+> - If a server can't satisfy `Accept` at all, the formal answer is **`406 Not Acceptable`**, though most APIs just fall back to JSON.
 
 ## Flashcards
 #flashcards/http/negotiation
@@ -105,4 +81,4 @@ What does Vary: Accept-Encoding tell caches?::The response depends on the reques
 What was the size difference in the compression demo?::About 3.8 MB with gzip vs 26.1 MB without, roughly 85% smaller.
 
 ---
-[[00 Understanding HTTP - Index|Index]] · prev: [[HTTP Caching|08 HTTP Caching]] · next: [[Persistent Connections and Keep-Alive|10 Keep-Alive]]
+← [[HTTP Caching|08 HTTP Caching]] · [[00 Understanding HTTP - Index|Index]] · [[Persistent Connections and Keep-Alive|10 Keep-Alive]] →

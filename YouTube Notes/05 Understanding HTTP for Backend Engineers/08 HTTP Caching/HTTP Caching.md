@@ -1,75 +1,55 @@
 ---
 tags: [http, backend, caching, youtube-notes]
-cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 chapter: "55:20 HTTP caching"
 ---
 
 # 08 · HTTP Caching
 
-<div class="note-meta">Video section 55:20 – 1:02:29</div>
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3320">55:20 HTTP caching</a></small>
 
-## The idea [55:20](https://youtu.be/a3C1DMswClQ?t=3320)
+HTTP caching means **reusing a stored copy of a response** instead of downloading it again: faster loads, less bandwidth, less server load. The server marks responses with **`Cache-Control`** (how long they stay fresh), an **`ETag`** (a fingerprint) and **`Last-Modified`** (a timestamp). Later, the client asks "has it changed?" with **`If-None-Match`** / **`If-Modified-Since`**. If nothing changed, the server replies **`304 Not Modified`** with no body.
 
-> [!cornell]
-> > [!cue]
-> > What is HTTP caching?
-> >
-> > What are the three wins?
->
-> > [!notes]
-> > - Storing copies of responses for reuse, so the client doesn't repeat requests. If nothing changed, it reuses the old data.
-> > - **Faster loads**, **less bandwidth** (the client downloads less, the server sends less), **less server load**.
+## The idea
+
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3320">55:20</a></small>
+
+> Store copies of responses for reuse, so you don't repeat requests to the server. If the data hasn't changed, the client just reuses the old data.
+
+**Wins:** faster load times · less bandwidth (the client downloads less, the server sends less) · less server load.
 
 ![[Cache Freshness and Revalidation.excalidraw]]
 
-## The headers [56:15](https://youtu.be/a3C1DMswClQ?t=3375)
+## The headers involved
 
-> [!cornell]
-> > [!cue]
-> > Cache-Control: max-age=10?
-> >
-> > ETag?
-> >
-> > Last-Modified?
-> >
-> > How does the client ask "has it changed?"
-> >
-> > The "unchanged" answer?
->
-> > [!notes]
-> > - Sent by the server: keep this cached for at most **10 seconds**.
-> > - A **fingerprint** (usually a hash) of the response. It changes whenever the content changes. The demo uses a random number, `3141`.
-> > - When the resource last changed.
-> > - Conditional GET: `If-None-Match: <etag>` and `If-Modified-Since: <date>`.
-> > - **304 Not Modified**, with **no body**. The client uses its cached copy.
+| Header | Sent by | Role |
+|---|---|---|
+| `Cache-Control: max-age=10` | Server (response) | "Keep this cached for at most **10 seconds**" |
+| `ETag: "3141"` | Server (response) | A **hash/fingerprint** of the response. Changes whenever the content changes |
+| `Last-Modified: <date>` | Server (response) | When the resource last changed |
+| `If-None-Match: "3141"` | Client (request) | "Send the full thing only if your ETag is **not** 3141" |
+| `If-Modified-Since: <date>` | Client (request) | "Send the full thing only if it changed **after** this date" |
+| `304 Not Modified` | Server (status) | "Nothing changed, use your cached copy" (no body) |
 
-## Demo walkthrough [55:50](https://youtu.be/a3C1DMswClQ?t=3350)
+**About the ETag in the demo.** The demo uses a random number (`3141`) as the ETag for simplicity. Real ETags are usually **hashes computed from the response body**. [57:00](https://youtu.be/a3C1DMswClQ?t=3420)
 
-> [!cornell]
-> > [!cue]
-> > First fetch returns?
-> >
-> > Second fetch?
-> >
-> > After the resource is updated?
-> >
-> > And the fetch after that?
->
-> > [!notes]
-> > 1. `200 OK` + body + `Cache-Control`, `ETag: 3141`, `Last-Modified`.
-> > 2. The client sends `If-None-Match: 3141` + `If-Modified-Since`. Nothing changed, so **304**. [58:10](https://youtu.be/a3C1DMswClQ?t=3490)
-> > 3. The update gives a new ETag, `2943`. The next GET still sends `3141`, so it gets **200** + new body + `ETag: 2943`. [59:50](https://youtu.be/a3C1DMswClQ?t=3590)
-> > 4. It sends `2943`, which is current, so **304** again.
+## Demo walkthrough
+
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3350">55:50</a></small>
+
+**1. First fetch** → `200 OK` with the body and the three caching headers. [56:15](https://youtu.be/a3C1DMswClQ?t=3375)
 
 ![[burp-caching-first-response.jpg]]
-<div class="fig-caption">1. First fetch: 200 with Cache-Control, ETag 3141 and Last-Modified, <a href="https://youtu.be/a3C1DMswClQ?t=3380">56:20</a></div>
+
+**2. Fetch again** → the client sends `If-None-Match: 3141` and `If-Modified-Since: …13:48:33 GMT`. The server sees nothing changed → **`304 Not Modified`**, no body. The client uses its cached version. [58:10](https://youtu.be/a3C1DMswClQ?t=3490)
 
 ![[burp-caching-304-not-modified.jpg]]
-<div class="fig-caption">2. Conditional GET with If-None-Match 3141 returns 304 Not Modified, <a href="https://youtu.be/a3C1DMswClQ?t=3501">58:21</a></div>
+
+**3. Update the resource** (`POST /api/update-resource`, ideally PATCH/PUT, but POST for the demo) → the server returns a **new ETag `2943`**. The next GET still sends the **old** ETag `3141`, so the server replies **`200 OK`** with the new body and `ETag: 2943`. [59:50](https://youtu.be/a3C1DMswClQ?t=3590)
 
 ![[burp-caching-200-new-etag.jpg]]
-<div class="fig-caption">3. After the update: an old ETag in the request, so 200 with the new ETag 2943, <a href="https://youtu.be/a3C1DMswClQ?t=3621">1:00:21</a></div>
+
+**4. Fetch again** with `If-None-Match: 2943` → it's the latest version → **`304`** again. [1:00:59](https://youtu.be/a3C1DMswClQ?t=3659)
 
 ```mermaid
 sequenceDiagram
@@ -77,8 +57,10 @@ sequenceDiagram
     participant S as Server
     C->>S: GET /api/resource
     S-->>C: 200 OK + body<br/>Cache-Control: max-age=10, public<br/>ETag: 3141<br/>Last-Modified: 13:48:33 GMT
+    Note over C: stores body + ETag
     C->>S: GET /api/resource<br/>If-None-Match: 3141<br/>If-Modified-Since: 13:48:33 GMT
     S-->>C: 304 Not Modified (no body)
+    Note over C: reuses the cached copy
     C->>S: POST /api/update-resource
     S-->>C: 200 OK, new ETag is 2943
     C->>S: GET /api/resource<br/>If-None-Match: 3141
@@ -87,29 +69,30 @@ sequenceDiagram
     S-->>C: 304 Not Modified
 ```
 
-## The speaker's take [1:01:30](https://youtu.be/a3C1DMswClQ?t=3690)
+## The speaker's take on real-world use
 
-> [!cornell]
-> > [!cue]
-> > Main risk in production?
-> >
-> > What does he prefer?
->
-> > [!notes]
-> > - The server must manage ETags correctly. Forget to update one and clients keep showing **stale** data.
-> > - **Client-side caching** like **React Query (TanStack Query)** for app data: full control over when to use cache vs refetch. HTTP caching is fine for simple cases.
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=3690">1:01:30</a></small>
 
-> [!extra]- Beyond the video: Cache-Control cheat sheet
-> - `max-age=N`: fresh for N seconds, so no request at all during that time.
-> - `no-cache`: may store, but must revalidate (ETag check) before every use.
-> - `no-store`: never store. Use it for sensitive data.
-> - `public` / `private`: CDNs and proxies may store it / only the browser may.
-> - `must-revalidate`: once stale, never serve without revalidating.
-> - If a request has both conditional headers, servers give the **ETag priority**.
-> - Express generates **weak ETags** (`W/"..."`) automatically, so many Express apps get 304s for free.
+- In production this gets **complicated**: the server must manage ETags correctly. Forget to update one and clients keep serving an **outdated** cached version.
+- For app data, he prefers **client-side caching** like **React Query (TanStack Query)**. The client fully controls when to use cache vs refetch, at what interval, and so on.
+- HTTP caching is still good to know, and fine **when the use case is simple**.
 
-> [!summary] Summary
-> The server labels responses with how long they stay fresh (`Cache-Control`) and a version fingerprint (`ETag`, plus `Last-Modified`). Later, the client asks with `If-None-Match` / `If-Modified-Since`. Unchanged gives `304` with no body; changed gives `200` with the new body and ETag. Keeping ETags correct is the hard part, which is why the speaker prefers client-side caching for app data.
+### `Cache-Control` cheat sheet
+
+<small>Extra context, not from the video.</small>
+
+| Directive | Meaning |
+|---|---|
+| `max-age=N` | Fresh for N seconds. No request at all during that time |
+| `no-cache` | May store, but must **revalidate** (ETag check) before every use |
+| `no-store` | **Never** store. Use for sensitive data (banking pages, tokens) |
+| `public` / `private` | Shared caches (CDN, proxy) may store it / only the user's browser may |
+| `must-revalidate` | Once stale, never serve it without revalidating |
+| `s-maxage=N` | Like `max-age`, but only for shared caches (CDNs) |
+
+- If a request has **both** `If-None-Match` and `If-Modified-Since`, servers give **ETag priority**.
+- **Weak ETags** look like `W/"3f-ToX5…"`. Express generates these **automatically** for responses (you can see one in the CORS demo screenshot), so many Express apps get 304s for free.
+- Static assets with hashed filenames (`app.3f9a1c.js`) are usually served with `Cache-Control: public, max-age=31536000, immutable`.
 
 ## Flashcards
 #flashcards/http/caching
@@ -127,4 +110,4 @@ no-cache vs no-store?::no-cache: may store but must revalidate before each use. 
 What's the speaker's main criticism of HTTP caching?::ETags must be managed carefully. A stale ETag leaves clients with outdated data, so he prefers client-side caching like React Query.
 
 ---
-[[00 Understanding HTTP - Index|Index]] · prev: [[HTTP Status Codes|07 Status Codes]] · next: [[Content Negotiation and Compression|09 Content Negotiation]]
+← [[HTTP Status Codes|07 Status Codes]] · [[00 Understanding HTTP - Index|Index]] · [[Content Negotiation and Compression|09 Content Negotiation]] →

@@ -1,82 +1,60 @@
 ---
 tags: [http, backend, youtube-notes]
-cssclasses: [cornell]
 source: https://www.youtube.com/watch?v=a3C1DMswClQ
 chapter: "16:23 HTTP methods"
 ---
 
 # 05 · HTTP Methods and Idempotency
 
-<div class="note-meta">Video section 16:23 – 20:07</div>
+<small>Video: <a href="https://youtu.be/a3C1DMswClQ?t=983">16:23 Methods</a> · <a href="https://youtu.be/a3C1DMswClQ?t=1083">18:03 Idempotency</a></small>
 
-## Methods express intent [16:23](https://youtu.be/a3C1DMswClQ?t=983)
+Methods express the **intent** of a request. Use `GET` to read, `POST` to create, `PATCH` for a partial update, `PUT` for a full replace and `DELETE` to remove. An **idempotent** method gives the same result no matter how many times you repeat it (GET, PUT, DELETE). POST is **not idempotent**: every call creates something new.
 
-> [!cornell]
-> > [!cue]
-> > Why do methods exist?
-> >
-> > GET?
-> >
-> > POST?
-> >
-> > PATCH vs PUT?
-> >
-> > DELETE?
->
-> > [!notes]
-> > - They give every request a clear **semantic meaning** instead of one generic action.
-> > - `GET`: **fetch** data. No body, must **not modify** anything.
-> > - `POST`: **create** data. The body carries it.
-> > - `PATCH`: **partial update**, only the fields sent change. `PUT`: **full replacement** of the resource. [17:20](https://youtu.be/a3C1DMswClQ?t=1040)
-> > - `DELETE`: remove a resource.
-> > - `OPTIONS` asks what the server supports → [[CORS and the OPTIONS Method]].
+## Methods = intent
+
+Instead of every request doing the same thing, the method gives each request a **clear semantic meaning**. [16:23](https://youtu.be/a3C1DMswClQ?t=983)
+
+| Method | Intent | Body? | Notes from the video |
+|---|---|---|---|
+| `GET` | Fetch data | No | Must **not modify** anything on the server |
+| `POST` | Create data | Yes | The body carries the new data |
+| `PATCH` | Update **part** of a resource | Yes | e.g. user edits their name on a profile page |
+| `PUT` | **Replace** a resource completely | Yes | Whatever is in the body replaces the old version entirely |
+| `DELETE` | Remove a resource | Usually no | |
+| `OPTIONS` | Ask the server what it supports | No | Used by CORS preflight → [[CORS and the OPTIONS Method]] |
+
+> [!tip] PATCH vs PUT: the speaker's rule of thumb
+> PATCH is a **selective replacement** (only the fields you send change). PUT is a **complete replacement**. Developers often use PUT when they mean PATCH, which breaks the semantics.
+> **Rule: use PATCH unless you have a specific use case for PUT.** [17:20](https://youtu.be/a3C1DMswClQ?t=1040)
 
 ![[PUT vs PATCH.excalidraw]]
 
-## The speaker's rule of thumb [17:40](https://youtu.be/a3C1DMswClQ?t=1060)
+## Idempotent vs non-idempotent
 
-> [!cornell]
-> > [!cue]
-> > PATCH or PUT by default?
->
-> > [!notes]
-> > - Developers often write PUT when they mean PATCH, which breaks the semantics. **Use PATCH unless you have a specific use case for PUT.**
-
-## Idempotency [18:03](https://youtu.be/a3C1DMswClQ?t=1083)
-
-> [!cornell]
-> > [!cue]
-> > Define idempotent.
-> >
-> > Which methods are idempotent?
-> >
-> > Why is DELETE idempotent?
-> >
-> > Why isn't POST?
->
-> > [!notes]
-> > - Calling a method **N times** leaves the **same result** as calling it once.
-> > - `GET`, `PUT`, `DELETE`.
-> > - You can only delete something once. After that it's already gone, so the state stays the same.
-> > - Each "create note" call creates **another** note: same request, different results. [19:00](https://youtu.be/a3C1DMswClQ?t=1140)
+**Idempotent:** calling the method **multiple times** gives the **same result** as calling it once. [18:03](https://youtu.be/a3C1DMswClQ?t=1083)
 
 ![[Idempotent vs Non-Idempotent.excalidraw]]
 
-| Method | Safe (no changes) | Idempotent |
+| Method | Idempotent? | Why (from the video) |
 |---|---|---|
-| GET / HEAD / OPTIONS | yes | yes |
-| PUT / DELETE | no | yes |
-| PATCH | no | depends on the patch |
-| POST | no | no |
+| `GET` | ✅ | Fetching any number of times returns the same data and changes nothing |
+| `PUT` | ✅ | Replacing old data with the same new data N times leaves the same end state |
+| `DELETE` | ✅ | You can only delete a resource once. After that it's already gone, so the state stays the same |
+| `POST` | ❌ | Submitting "create note" twice creates **two** notes: different results for the same request [19:00](https://youtu.be/a3C1DMswClQ?t=1140) |
 
-> [!extra]- Beyond the video: why it matters
-> - **Retries.** Clients, proxies and load balancers can safely retry idempotent requests after a timeout. Retrying a POST can double-charge or duplicate an order.
-> - **Idempotency keys** make POST retry-safe: the client sends an `Idempotency-Key` header (as Stripe's API does) and the server returns the original result instead of creating a duplicate.
-> - **Same state, not same response:** a second `DELETE /notes/7` may return `404` instead of `204`. It's still idempotent.
-> - **PATCH isn't guaranteed idempotent:** `{ "op": "increment" }` changes the result every time.
+> [!tip] Why idempotency matters in practice
+> - **Retries.** Networks fail. Clients, proxies and load balancers can safely **retry idempotent requests** automatically. Retrying a POST might double-charge a card or create duplicate orders.
+> - **Making POST safe to retry:** APIs like Stripe accept an `Idempotency-Key` header. The server remembers the key and returns the original result instead of creating a duplicate.
+> - **Idempotent ≠ same response.** A second `DELETE /notes/7` may return `404` instead of `204`. It's still idempotent, because the **server state** is the same.
+> - **Safe methods** (`GET`, `HEAD`, `OPTIONS`) don't change server state at all. All safe methods are idempotent, but not all idempotent methods are safe (PUT, DELETE).
+> - **PATCH is not guaranteed idempotent.** `{ "op": "increment", "field": "views" }` changes the result every time, while `{ "name": "Souvik" }` happens to be idempotent.
 
-> [!summary] Summary
-> Methods carry intent: GET reads, POST creates, PATCH partially updates, PUT replaces, DELETE removes. Prefer PATCH over PUT. GET, PUT and DELETE are idempotent, so repeating them gives the same end state. POST isn't, because each call creates something new.
+| Method | Safe | Idempotent |
+|---|---|---|
+| GET / HEAD / OPTIONS | ✅ | ✅ |
+| PUT / DELETE | ❌ | ✅ |
+| PATCH | ❌ | ⚠️ depends on the patch |
+| POST | ❌ | ❌ |
 
 ## Flashcards
 #flashcards/http/methods
@@ -94,4 +72,4 @@ Why is DELETE idempotent?::Once a resource is deleted it stays deleted, so repea
 Why does idempotency matter for retries?::Idempotent requests can be retried safely after a timeout. Retrying POST risks duplicates unless you use an idempotency key.
 
 ---
-[[00 Understanding HTTP - Index|Index]] · prev: [[HTTP Headers|04 HTTP Headers]] · next: [[CORS and the OPTIONS Method|06 CORS]]
+← [[HTTP Headers|04 HTTP Headers]] · [[00 Understanding HTTP - Index|Index]] · [[CORS and the OPTIONS Method|06 CORS]] →
