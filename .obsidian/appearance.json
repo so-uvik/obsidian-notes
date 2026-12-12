@@ -4,5 +4,8 @@
   "accentColor": "",
   "textFontFamily": "Rubik",
   "interfaceFontFamily": "",
-  "showRibbon": true
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "tabula-rasa-fit"
+  ]
 }

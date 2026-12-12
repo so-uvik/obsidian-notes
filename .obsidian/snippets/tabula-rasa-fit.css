@@ -1,0 +1,12 @@
+/* Tabula Rasa embeds are drawn at the sketch's own width (700px).
+   On narrow screens (phones) scale them down to fit the note instead of cutting them off.
+   On the laptop nothing changes, because the note column is already 700px wide. */
+.tabula-rasa-embed {
+  display: block;
+  max-width: 100%;
+}
+.tabula-rasa-embed svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
