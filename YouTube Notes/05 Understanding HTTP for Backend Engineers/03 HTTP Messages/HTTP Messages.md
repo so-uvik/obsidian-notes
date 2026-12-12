@@ -41,15 +41,15 @@ Cookie: sessionId=abc123xyz456; lang=en-US
 }
 ```
 
-| Part | In the example | Meaning |
-|---|---|---|
-| **Method** | `PUT` | The intent of the request → [[HTTP Methods and Idempotency]] |
-| **Resource URL** | `/api/users/12345` | What we're requesting from the server |
-| **HTTP version** | `HTTP/1.1` | Version in use (1.1 was the most common at the time of the video) |
-| **Host** | `example.com` | The domain being called |
-| **Headers** | `Content-Type`, `Authorization`, … | Key–value metadata → [[HTTP Headers]] |
-| **Blank line** | *(empty)* | Signals "headers are over, body starts" |
-| **Body** | the JSON | Data the client sends to the server |
+| Part             | In the example                     | Meaning                                                           |
+| ---------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| **Method**       | `PUT`                              | The intent of the request → [[HTTP Methods and Idempotency]]      |
+| **Resource URL** | `/api/users/12345`                 | What we're requesting from the server                             |
+| **HTTP version** | `HTTP/1.1`                         | Version in use (1.1 was the most common at the time of the video) |
+| **Host**         | `example.com`                      | The domain being called                                           |
+| **Headers**      | `Content-Type`, `Authorization`, … | Key–value metadata → [[HTTP Headers]]                             |
+| **Blank line**   | *(empty)*                          | Signals "headers are over, body starts"                           |
+| **Body**         | the JSON                           | Data the client sends to the server                               |
 
 [▶ 8:00](https://youtu.be/a3C1DMswClQ?t=480)
 
