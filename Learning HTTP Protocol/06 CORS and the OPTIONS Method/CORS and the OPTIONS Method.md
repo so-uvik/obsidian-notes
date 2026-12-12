@@ -25,7 +25,9 @@ A very common case in development: your frontend runs on `localhost:5173` and yo
 
 There are two flows, depending on what kind of request is being made:
 
+
 ![[CORS Simple vs Preflight Decision.excalidraw|700]]
+
 
 ## Simple Requests
 
@@ -35,24 +37,15 @@ There are two flows, depending on what kind of request is being made:
    - Yes: the response is handed to your JavaScript.
    - No: the browser blocks it, and you see a CORS error in the console.
 
-```mermaid
-sequenceDiagram
-    participant JS as JS on example.com
-    participant B as Browser
-    participant API as api.example.com
-    JS->>B: fetch GET /api/products/123
-    B->>API: GET /api/products/123<br/>Origin: https://example.com
-    API-->>B: 200 OK<br/>Access-Control-Allow-Origin: https://example.com
-    alt header present and matches (or *)
-        B-->>JS: response delivered
-    else header missing or wrong
-        B-->>JS: blocked, CORS error in console
-    end
-```
+
+![[CORS Simple Request.sketch|700]]
+
 
 Here's the same request with two different responses. The one on the left has no CORS header, so it's blocked; the one on the right has it, so it's allowed:
 
+
 ![[cors-simple-request-allowed-vs-blocked.jpg|700]]
+
 
 ## Preflighted Requests
 
@@ -62,7 +55,9 @@ For anything that isn't a simple request, the browser first asks for permission 
 2. It has headers outside the basic, "safelisted" set (`Accept`, `Accept-Language`, `Content-Language`, `Content-Type`). Common culprits are `Authorization` and custom `X-...` headers.
 3. The `Content-Type` is something other than `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain`.
 
+
 ![[cors-preflight-conditions.jpg|700]]
+
 
 >[!Caution]
 >Sending JSON (`Content-Type: application/json`) is enough on its own to trigger a preflight. So is sending an `Authorization` header. That means most real API calls from a frontend are preflighted.
@@ -98,24 +93,15 @@ If everything passes, the browser sends the real request. If the server doesn't 
 
 `Access-Control-Max-Age` tells the browser how long it can cache this answer, in seconds (86400 is 24 hours), so it doesn't need to preflight every single call.
 
-```mermaid
-sequenceDiagram
-    participant JS as JS on example.com
-    participant B as Browser
-    participant API as api.example.com
-    JS->>B: fetch PUT /api/resource (JSON body + Authorization)
-    Note over B: Not a simple request, so preflight first
-    B->>API: OPTIONS /api/resource<br/>Origin: https://example.com<br/>Access-Control-Request-Method: PUT<br/>Access-Control-Request-Headers: Authorization
-    API-->>B: 204 No Content<br/>Access-Control-Allow-Origin: https://example.com<br/>Access-Control-Allow-Methods: PUT, DELETE<br/>Access-Control-Allow-Headers: Authorization<br/>Access-Control-Max-Age: 86400
-    Note over B: All checks pass (result cached for Max-Age)
-    B->>API: PUT /api/resource + JSON body
-    API-->>B: 200 OK + Access-Control-Allow-Origin
-    B-->>JS: response delivered
-```
+
+![[CORS Preflight Request.sketch|700]]
+
 
 The whole exchange written out: the preflight, its answer, then the real `PUT`:
 
+
 ![[cors-preflight-options-exchange.jpg|700]]
+
 
 # Things Worth Knowing
 

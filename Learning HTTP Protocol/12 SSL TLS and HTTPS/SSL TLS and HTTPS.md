@@ -21,24 +21,17 @@ People still say "SSL certificate", but today they're all TLS certificates. You 
 
 **HTTPS is simply HTTP running over TLS.** The methods, headers, status codes and bodies are exactly the same as in plain HTTP. The only difference is that everything between the browser and the server is encrypted.
 
+
 ![[HTTPS and TLS.excalidraw|700]]
+
 
 ## What happens when the connection starts
 
 Before the first HTTP request is sent (and after the TCP handshake), the browser and server run a **TLS handshake** to agree on encryption keys. Here's a simplified version for TLS 1.3:
 
-```mermaid
-sequenceDiagram
-    participant B as Browser
-    participant S as Server
-    B->>S: ClientHello: supported ciphers + key share
-    S->>B: ServerHello: chosen cipher + key share<br/>Certificate + proof it owns the private key<br/>Finished
-    Note over B: Verifies the certificate chain<br/>against trusted certificate authorities
-    B->>S: Finished
-    Note over B,S: Both sides derive the same session keys
-    B->>S: Encrypted HTTP request
-    S->>B: Encrypted HTTP response
-```
+
+![[TLS Handshake.sketch|700]]
+
 
 >[!tip]
 >- As a backend developer you rarely deal with TLS directly at the application level. Knowing what it is and why it exists is usually enough.

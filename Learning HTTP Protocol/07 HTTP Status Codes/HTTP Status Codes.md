@@ -15,7 +15,9 @@ Status codes are also **standard** across every language and framework. Whether 
 
 The first digit tells you the category:
 
+
 ![[Status Code Families.excalidraw|700]]
+
 
 ## 1xx: Informational
 
@@ -67,27 +69,9 @@ Something went wrong on the server's side.
 
 A rough decision path for a typical API request:
 
-```mermaid
-flowchart TD
-    A["Request arrives"] --> R{"Over the rate limit?"}
-    R -- yes --> E429["429 Too Many Requests"]
-    R -- no --> B{"Route exists?"}
-    B -- no --> E404["404 Not Found"]
-    B -- "yes, wrong method" --> E405["405 Method Not Allowed"]
-    B -- yes --> C{"Authenticated?"}
-    C -- "no or expired token" --> E401["401 Unauthorized"]
-    C -- yes --> D{"Allowed to do this?"}
-    D -- no --> E403["403 Forbidden"]
-    D -- yes --> V{"Valid input?"}
-    V -- no --> E400["400 Bad Request"]
-    V -- yes --> K{"Clashes with existing data?"}
-    K -- yes --> E409["409 Conflict"]
-    K -- no --> X{"Did it succeed?"}
-    X -- "unexpected crash" --> E500["500 Internal Server Error"]
-    X -- "read or updated" --> S200["200 OK"]
-    X -- "created" --> S201["201 Created"]
-    X -- "done, nothing to return" --> S204["204 No Content"]
-```
+
+![[Status Code Decision Path.sketch|700]]
+
 
 >[!tip]
 >A few more codes worth knowing:

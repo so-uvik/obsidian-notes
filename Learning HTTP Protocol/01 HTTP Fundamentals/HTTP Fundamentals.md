@@ -2,7 +2,9 @@ HTTP (HyperText Transfer Protocol) is the protocol that browsers and other clien
 
 Two ideas sit at the heart of HTTP: it is **stateless**, and it follows the **client-server model**.
 
+
 ![[http-client-server-sketch.jpg|700]]
+
 
 # Statelessness
 
@@ -12,7 +14,9 @@ That means every request has to carry everything the server needs to handle it: 
 
 Let's say you open your profile page, and a second later your orders page. It's the same user, but the browser still sends the auth token again with the second request, because the server has no idea the first one ever happened.
 
+
 ![[Stateless Client-Server Model.excalidraw|700]]
+
 
 ## Why design it this way?
 
@@ -44,7 +48,9 @@ There are two common transport protocols:
 
 Because of the reliability requirement, HTTP has traditionally run on **TCP**. A TCP connection is opened with a 3-way handshake before the first HTTP byte is sent:
 
+
 ![[Client Server Handshake.sketch|700]]
+
 
 HTTP/3 is the exception: it runs on QUIC, which sits on top of UDP and re-implements reliability itself. See [[Evolution of HTTP]].
 
@@ -52,8 +58,12 @@ HTTP/3 is the exception: it runs on QUIC, which sits on top of UDP and re-implem
 
 Networking is usually explained with the OSI model, which splits communication into seven layers:
 
+
 ![[OSI Model Layers.excalidraw|700]]
+
 
 As a backend engineer you'll spend almost all of your time in the top layer, **Layer 7 (Application)**: methods, headers, status codes and bodies. Handshakes, encryption setup and packets live in the lower layers. They're good to know about, but you rarely deal with them directly.
 
+
 ![[HTTP in the Network Stack.excalidraw|700]]
+

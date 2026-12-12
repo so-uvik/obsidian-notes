@@ -8,7 +8,9 @@ The benefits are:
 
 # How It Works
 
+
 ![[Cache Freshness and Revalidation.excalidraw|700]]
+
 
 The server attaches three headers to a response to make it cacheable:
 
@@ -31,33 +33,27 @@ Here's how this plays out with real requests. The server below uses simple numbe
 
 **1. First fetch.** The client asks for the resource and gets a `200 OK` with the body, plus `Cache-Control: max-age=10, public`, `ETag: 3141` and a `Last-Modified` date.
 
+
 ![[burp-caching-first-response.jpg|700]]
+
 
 **2. Fetch again.** This time the client sends `If-None-Match: 3141` and `If-Modified-Since` with that date. Nothing has changed on the server, so it replies `304 Not Modified` with no body.
 
+
 ![[burp-caching-304-not-modified.jpg|700]]
+
 
 **3. The resource is updated.** Updating the resource on the server gives it a new ETag, `2943`. The client's next request still sends the old `If-None-Match: 3141`. That no longer matches, so the server replies `200 OK` with the new content and `ETag: 2943`.
 
+
 ![[burp-caching-200-new-etag.jpg|700]]
+
 
 **4. Fetch once more.** The client now sends `If-None-Match: 2943`. That's the latest version, so the server replies `304` again.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: GET /api/resource
-    S-->>C: 200 OK + body<br/>Cache-Control: max-age=10, public<br/>ETag: 3141<br/>Last-Modified: 13:48:33 GMT
-    C->>S: GET /api/resource<br/>If-None-Match: 3141<br/>If-Modified-Since: 13:48:33 GMT
-    S-->>C: 304 Not Modified (no body)
-    C->>S: POST /api/update-resource
-    S-->>C: 200 OK, new ETag is 2943
-    C->>S: GET /api/resource<br/>If-None-Match: 3141
-    S-->>C: 200 OK + new body<br/>ETag: 2943
-    C->>S: GET /api/resource<br/>If-None-Match: 2943
-    S-->>C: 304 Not Modified
-```
+
+![[Caching Walkthrough.sketch|700]]
+
 
 # Cache-Control Directives
 

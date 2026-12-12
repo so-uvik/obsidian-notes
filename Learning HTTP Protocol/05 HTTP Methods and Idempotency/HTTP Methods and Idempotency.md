@@ -13,7 +13,9 @@ Every HTTP request has a **method**, and the method expresses the **intent** of 
 
 This is where people slip up the most. Let's say a user edits only their city on a profile page:
 
+
 ![[PUT vs PATCH.excalidraw|700]]
+
 
 With `PATCH`, only `city` changes. With `PUT`, the body *is* the new resource, so `name` and `email` are wiped out because they weren't sent.
 
@@ -26,7 +28,9 @@ A method is **idempotent** if calling it many times has the same effect as calli
 
 Take a notes app as an example:
 
+
 ![[Idempotent vs Non-Idempotent.excalidraw|700]]
+
 
 - `GET` is idempotent: fetching note 7 three times returns the same note and changes nothing.
 - `PUT` is idempotent: replacing note 7 with the same data three times leaves it in the same final state.

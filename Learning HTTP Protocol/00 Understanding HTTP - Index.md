@@ -3,7 +3,9 @@ This folder has notes on HTTP for backend engineers, based on a 1 hour 18 minute
 
 Each chapter folder has its notes, the Excalidraw diagrams used in them, and an `assets` folder with screenshots.
 
+
 ![[Life of an HTTP Request.excalidraw|700]]
+
 
 # Chapters
 

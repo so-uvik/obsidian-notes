@@ -6,7 +6,9 @@ Why not just put all of this information in the URL or the body?
 
 Think about shipping a parcel. The recipient's name, address, PIN code and phone number aren't put *inside* the box. They go on a label stuck on top, because everyone handling the parcel along the way needs that information, and they shouldn't have to open the box to find it.
 
+
 ![[Headers Parcel Analogy.excalidraw|700]]
+
 
 Headers are that label. The server, and anything in between like proxies, load balancers and caches, can read them quickly without parsing the body.
 
@@ -14,7 +16,9 @@ Headers are that label. The server, and anything in between like proxies, load b
 
 Headers roughly fall into four groups:
 
+
 ![[Header Categories.excalidraw|700]]
+
 
 ## Request Headers
 
@@ -42,7 +46,9 @@ Describe the **body**, so the receiver knows how to read it.
 - `Content-Encoding`: any compression applied, e.g. `gzip`. See [[Content Negotiation and Compression]].
 - `ETag`: an identifier for this exact version of the resource, mostly used for caching.
 
+
 ![[representation-and-security-headers.jpg|700]]
+
 
 ## Security Headers
 

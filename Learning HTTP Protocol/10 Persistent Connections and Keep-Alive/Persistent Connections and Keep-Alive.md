@@ -10,7 +10,9 @@ HTTP/1.1 made connections **persistent by default**. Once a connection is open, 
 
 This mechanism is called **keep-alive**.
 
+
 ![[Keep-Alive Timeline.excalidraw|700]]
+
 
 Fewer connections means lower latency and less work for both sides.
 

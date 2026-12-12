@@ -7,9 +7,12 @@ Everything in HTTP is a message. The client sends a **request message**, and the
 
 Here's an example of each. They're intentionally a bit busy so that every part shows up:
 
+
 ![[http-request-response-message.jpg|700]]
 
+
 ![[Anatomy of an HTTP Message.excalidraw|700]]
+
 
 # Request Message
 

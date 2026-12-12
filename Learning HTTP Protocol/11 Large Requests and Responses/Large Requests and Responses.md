@@ -16,11 +16,15 @@ The body of a multipart request is split into **parts**. Each part is one form f
 
 Since the body contains several parts, the server needs to know where one ends and the next begins. That's what the **boundary** is: a unique string declared in the `Content-Type` header, which appears in the body between the parts. It shows up once more at the very end with two extra dashes (`--`) to mark the end of the body.
 
+
 ![[Multipart Body Anatomy.excalidraw|700]]
+
 
 Here's an actual upload of an image, `Zenitsu-dark.png`. The request on the left shows the boundary in `Content-Type`, and the server's response on the right confirms what it received (`mimetype: image/png`, `size: 911908`):
 
+
 ![[burp-multipart-upload-request.jpg|700]]
+
 
 >[!tip]
 >- Whenever you send large files to a server, use multipart requests.
@@ -46,22 +50,15 @@ Connection: keep-alive
 - `Content-Type: text/event-stream` tells the client "this isn't one block of text; I'll send you data as a series of events".
 - `Connection: keep-alive` keeps the connection open until all the data has been sent.
 
+
 ![[burp-streaming-event-stream-response.jpg|700]]
+
 
 Each `data:` line in the response above is one chunk of the book.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-    C->>S: GET /api/stream-data
-    S-->>C: 200 OK, Content-Type: text/event-stream, Connection: keep-alive
-    S-->>C: data: chunk 1
-    S-->>C: data: chunk 2
-    S-->>C: data: chunk 3 ...
-    Note over C: appends each chunk as it arrives
-    S-->>C: last chunk, then the stream ends
-```
+
+![[SSE Streaming.sketch|700]]
+
 
 ## SSE vs chunked transfer encoding
 

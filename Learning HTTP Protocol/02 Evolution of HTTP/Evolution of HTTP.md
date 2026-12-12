@@ -1,6 +1,8 @@
 HTTP has gone through several versions. The core idea (requests and responses) never changed. What changed is **how the client and server use connections** to send those messages.
 
+
 ![[HTTP Version Timeline.excalidraw|700]]
+
 
 # Version by Version
 
@@ -26,7 +28,9 @@ Built on **QUIC**, which runs over **UDP** instead of TCP. Connections are set u
 
 You'll often see HTTP/3 dated to 2019. That's when the drafts were around; the standard itself was published in 2022.
 
+
 ![[HTTP Versions and Connections.excalidraw|700]]
+
 
 # Head-of-line Blocking
 
