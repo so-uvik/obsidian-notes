@@ -306,6 +306,26 @@
       "filePath": "How to git good/Chapter 1.2/Statuses of git files.md",
       "line": 0,
       "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/01 HTTP Fundamentals/HTTP Fundamentals.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/02 Evolution of HTTP/Evolution of HTTP.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/03 HTTP Messages/HTTP Messages.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/08 HTTP Caching/HTTP Caching.md",
+      "line": 0,
+      "ch": 0
     }
   ],
   "persistedFolds": {},
