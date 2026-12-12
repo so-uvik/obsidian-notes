@@ -1,7 +1,7 @@
 This folder has notes on HTTP for backend engineers, based on a 1 hour 18 minute video by Sriniously (part 5 of his backend-from-first-principles series). Here is the link to the video for reference:
 [https://www.youtube.com/watch?v=a3C1DMswClQ]
 
-Each chapter folder has its notes, the Excalidraw diagrams used in them, and an `assets` folder with screenshots.
+Each chapter folder holds only its notes. Screenshots live in `assets` and drawings in `sketches`.
 
 
 ![[Life of an HTTP Request.excalidraw|700]]
