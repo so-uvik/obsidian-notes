@@ -374,8 +374,43 @@
     },
     {
       "filePath": "Learning HTTP Protocol/05 HTTP Methods and Idempotency/HTTP Methods and Idempotency.md",
-      "line": 2,
-      "ch": 100
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/06 CORS and the OPTIONS Method/CORS Demo with Burp Suite.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/04 HTTP Headers/HTTP Headers.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/05 HTTP Methods and Idempotency/HTTP Methods and Idempotency.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/06 CORS and the OPTIONS Method/CORS and the OPTIONS Method.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/05 HTTP Methods and Idempotency/HTTP Methods and Idempotency.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/04 HTTP Headers/HTTP Headers.md",
+      "line": 0,
+      "ch": 0
+    },
+    {
+      "filePath": "Learning HTTP Protocol/05 HTTP Methods and Idempotency/HTTP Methods and Idempotency.md",
+      "line": 0,
+      "ch": 0
     }
   ],
   "persistedFolds": {},
