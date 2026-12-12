@@ -41,12 +41,12 @@ Idempotent means the **server state** ends up the same, not that the response is
 
 `PATCH` isn't guaranteed to be idempotent. `{ "name": "Souvik" }` is, but a patch like "increment the view count by 1" changes the result every time.
 
-| Method | Changes data? | Idempotent? |
-|---|---|---|
-| GET / HEAD / OPTIONS | No | Yes |
-| PUT / DELETE | Yes | Yes |
-| PATCH | Yes | Depends on the patch |
-| POST | Yes | No |
+| Method               | Changes data? | Idempotent?          |
+| -------------------- | ------------- | -------------------- |
+| GET / HEAD / OPTIONS | No            | Yes                  |
+| PUT / DELETE         | Yes           | Yes                  |
+| PATCH                | Yes           | Depends on the patch |
+| POST                 | Yes           | No                   |
 
 ## Why it matters
 

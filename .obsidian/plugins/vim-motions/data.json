@@ -369,8 +369,13 @@
     },
     {
       "filePath": "Learning HTTP Protocol/01 HTTP Fundamentals/HTTP Fundamentals.md",
-      "line": 0,
-      "ch": 0
+      "line": 2,
+      "ch": 100
+    },
+    {
+      "filePath": "Learning HTTP Protocol/05 HTTP Methods and Idempotency/HTTP Methods and Idempotency.md",
+      "line": 2,
+      "ch": 100
     }
   ],
   "persistedFolds": {},
