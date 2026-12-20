@@ -424,8 +424,13 @@
     },
     {
       "filePath": "Auth Demystified/01 Authentication and Authorization/Authentication and Authorization.md",
-      "line": 0,
-      "ch": 0
+      "line": 31,
+      "ch": 27
+    },
+    {
+      "filePath": "Auth Demystified/03 Sessions/Sessions.md",
+      "line": 31,
+      "ch": 27
     }
   ],
   "persistedFolds": {},
