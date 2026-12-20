@@ -6,11 +6,11 @@
     "emojiStyle": "native",
     "iconColor": null,
     "recentlyUsedIcons": [
+      "LiFingerprint",
       "SiTypescript",
       "LiDatabase",
       "SiDocker",
-      "SiDatastax",
-      "SiNixos"
+      "SiDatastax"
     ],
     "recentlyUsedIconsSize": 5,
     "rules": [],
@@ -40,5 +40,6 @@
   "Docker": "SiDocker",
   "Databases": "LiDatabase",
   "Typescript": "SiTypescript",
-  "Learning HTTP Protocol": "LiGlobe"
+  "Learning HTTP Protocol": "LiGlobe",
+  "Auth Demystified": "LiFingerprint"
 }
