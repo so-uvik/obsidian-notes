@@ -441,6 +441,21 @@
       "filePath": "Auth Demystified/04 JSON Web Tokens/JSON Web Tokens.md",
       "line": 32,
       "ch": 22
+    },
+    {
+      "filePath": "Auth Demystified/04 JSON Web Tokens/JSON Web Tokens.md",
+      "line": 66,
+      "ch": 0
+    },
+    {
+      "filePath": "Auth Demystified/05 Cookies/Cookies.md",
+      "line": 41,
+      "ch": 0
+    },
+    {
+      "filePath": "Auth Demystified/06 Stateful vs Stateless Authentication/Stateful vs Stateless Authentication.md",
+      "line": 41,
+      "ch": 0
     }
   ],
   "persistedFolds": {},

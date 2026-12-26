@@ -37,14 +37,14 @@ It's called stateless because the server stores nothing: everything it needs is 
 
 # Comparing them
 
-| | Stateful (sessions) | Stateless (JWTs) |
-|---|---|---|
-| Where the state lives | On the server, in a session store | In the token the client holds |
-| Per-request cost | One store lookup | Verifying a signature, no lookup |
-| Logging someone out / revoking access | Delete the session, effective immediately | Hard: the token stays valid until it expires |
-| Real-time view of who's logged in | Yes | No |
-| Scaling across many servers and regions | Every server needs the shared store; adds latency | Any server with the key can verify |
-| Works without cookies (mobile, other servers) | Awkward | Natural |
+|                                               | Stateful (sessions)                               | Stateless (JWTs)                             |
+| --------------------------------------------- | ------------------------------------------------- | -------------------------------------------- |
+| Where the state lives                         | On the server, in a session store                 | In the token the client holds                |
+| Per-request cost                              | One store lookup                                  | Verifying a signature, no lookup             |
+| Logging someone out / revoking access         | Delete the session, effective immediately         | Hard: the token stays valid until it expires |
+| Real-time view of who's logged in             | Yes                                               | No                                           |
+| Scaling across many servers and regions       | Every server needs the shared store; adds latency | Any server with the key can verify           |
+| Works without cookies (mobile, other servers) | Awkward                                           | Natural                                      |
 
 Neither is "better". Stateful gives you **control**, stateless gives you **scale**: the weaknesses of one are the strengths of the other.
 
